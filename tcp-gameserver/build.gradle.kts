@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 import java.util.*
 import java.util.Base64
 
@@ -15,6 +16,8 @@ extra["coverageExclusions"] = mapOf(
 )
 
 dependencies {
+    // @StepBuilder: the steps a stateful test follows a TLA+ spec by
+    testAnnotationProcessor("io.proptastic:proptastic:0.1.0")
 
     // JDK9: Platform Logging (Third-Party)
     // -> JDK API -> SLF4J -> Logback
@@ -150,4 +153,83 @@ tasks.register("buildClasspath") {
         val runtimeClasspath = configurations.runtimeClasspath.get().asPath
         println("$jarPath:$runtimeClasspath")
     }
+}
+
+// The session's TLA+ spec (models/tla/Session.tla), which SessionSpecTest follows. TLC, the TLA+
+// model checker, pinned by version and checksum, checks the spec and dumps its state graph; `check`
+// fails when the graph the test reads (models/tla/Session.dot) isn't the one TLC dumps.
+val tlaToolsVersion = "1.7.4"
+val tlaToolsSha256 = "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+val tlaTools = layout.buildDirectory.file("tools/tla2tools-$tlaToolsVersion.jar")
+
+val fetchTlaTools by tasks.registering {
+    description = "Fetches TLC, the TLA+ model checker, and checks its checksum."
+    outputs.file(tlaTools)
+    doLast {
+        val jar = tlaTools.get().asFile
+        if (!jar.exists()) {
+            jar.parentFile.mkdirs()
+            uri("https://github.com/tlaplus/tlaplus/releases/download/v$tlaToolsVersion/tla2tools.jar")
+                .toURL()
+                .openStream()
+                .use { input -> jar.outputStream().use { input.copyTo(it) } }
+        }
+        val sha256 = MessageDigest.getInstance("SHA-256").digest(jar.readBytes())
+            .joinToString("") { "%02x".format(it) }
+        check(sha256 == tlaToolsSha256) { "tla2tools.jar's sha256 is $sha256, not $tlaToolsSha256" }
+    }
+}
+
+val tlaModels = layout.projectDirectory.dir("models/tla")
+val followedDir = layout.buildDirectory.dir("tlc-followed/Session")
+val tlcDir = layout.buildDirectory.dir("tlc/Session")
+
+// The spec with the history variable `last` a stateful test follows it by (proptastic's tool)
+val followedSpecSession by tasks.registering(JavaExec::class) {
+    description = "Writes Session.tla with the history variable a stateful test follows it by."
+    inputs.files(fileTree(tlaModels) { include("Session.tla", "Session.cfg") })
+    outputs.dir(followedDir)
+    classpath(sourceSets.test.map { it.runtimeClasspath })
+    mainClass.set("io.proptastic.tla.Followed")
+    args("models/tla/Session.tla", "models/tla/Session.cfg", followedDir.get().asFile.path)
+}
+
+val tlcSession by tasks.registering(JavaExec::class) {
+    description = "Model-checks Session.tla, as the test follows it, and dumps its state graph."
+    dependsOn(fetchTlaTools, followedSpecSession)
+    inputs.files(followedSpecSession)
+    outputs.dir(tlcDir)
+    classpath(tlaTools)
+    mainClass.set("tlc2.TLC")
+    jvmArgs("-DTLA-Library=" + tlaModels.asFile.path)
+    workingDir = followedDir.get().asFile
+    args(
+        "-deadlock", "-workers", "1", "-fp", "1",
+        "-metadir", tlcDir.get().dir("states").asFile.path,
+        "-config", "SessionFollowed.cfg",
+        "-dump", "dot,actionlabels", tlcDir.get().file("Session").asFile.path,
+        "SessionFollowed",
+    )
+}
+
+val tlcCheckSession by tasks.registering {
+    description = "Fails when models/tla/Session.dot isn't the graph TLC dumps."
+    group = "verification"
+    dependsOn(tlcSession)
+    val dumped = tlcDir.map { it.file("Session.dot") }
+    val committed = file("models/tla/Session.dot")
+    inputs.files(dumped, committed)
+    doLast {
+        val lines = { path: File -> path.readLines().sorted() }
+        check(lines(dumped.get().asFile) == lines(committed)) {
+            "models/tla/Session.dot isn't what TLC dumps: copy build/tlc/Session/Session.dot over it"
+        }
+    }
+}
+tasks.named("check") { dependsOn(tlcCheckSession) }
+
+// A failure that doesn't follow the spec runs TLC to say which invariants the client's state keeps
+tasks.named<Test>("test") {
+    dependsOn(fetchTlaTools)
+    environment("PROPTASTIC_TLC", tlaTools.get().asFile.path)
 }

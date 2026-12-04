@@ -50,6 +50,10 @@ public class TcpProtocol {
    *     Optional#empty()} if the input string does not match the expected format
    */
   public static Optional<GameState> fromNextMoveState(String serverMessage) {
+    if (serverMessage == null) {
+      // the server hung up: there is no message to read
+      return Optional.empty();
+    }
     try {
       Map<?, ?> message = object(JsonReader.read(serverMessage));
       if (!"nextMove".equals(message.get("message"))) {
@@ -96,6 +100,10 @@ public class TcpProtocol {
    *     input string does not match the expected format
    */
   public static Optional<String> fromGameStartedState(String serverMessage) {
+    if (serverMessage == null) {
+      // the server hung up: there is no message to read
+      return Optional.empty();
+    }
     try {
       Map<?, ?> message = object(JsonReader.read(serverMessage));
       if (!"start".equals(message.get("message"))) {
