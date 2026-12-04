@@ -72,6 +72,9 @@ jobs:
 
     - name: Build with Gradle Wrapper
       run: ./gradlew build
+      env:
+        # On a pull request, each property runs its corpus and 10 new tries; on main, its own tries
+        PROPTASTIC_PROFILE: ${{ github.event_name == 'pull_request' && 'pr' || 'local' }}
 
     # Each module's JaCoCo coverage, from its own tests (reports only, no gate yet)
     - name: Coverage summary
