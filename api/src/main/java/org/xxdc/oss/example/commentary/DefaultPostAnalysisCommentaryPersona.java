@@ -21,4 +21,10 @@ public class DefaultPostAnalysisCommentaryPersona implements CommentaryPersona {
               .formatted(turningPoint.playerMarker(), turningPoint.moveNumber());
     };
   }
+
+  /** The persona's name, the same in every run. */
+  @Override
+  public String toString() {
+    return "DefaultPostAnalysisCommentaryPersona";
+  }
 }

@@ -1,0 +1,3 @@
+key=id.human-first-legal-line
+domain=db1b64fcf1d49794
+shape=lists(oneOf(strings[0,100].singleLine,map(integers[-3,12]),elements(3:7f802105)))[0,6],elements(6:28bfb633)

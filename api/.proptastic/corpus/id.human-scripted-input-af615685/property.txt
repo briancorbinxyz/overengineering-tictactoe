@@ -1,0 +1,3 @@
+key=id.human-scripted-input
+domain=d81651dde5cca618
+shape=lists(map(integers[-3,12]))[0,6],elements(6:28bfb633)

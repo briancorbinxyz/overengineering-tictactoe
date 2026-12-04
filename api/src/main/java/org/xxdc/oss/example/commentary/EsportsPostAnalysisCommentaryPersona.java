@@ -36,4 +36,10 @@ public class EsportsPostAnalysisCommentaryPersona implements CommentaryPersona {
             };
     return number + suffix;
   }
+
+  /** The persona's name, the same in every run. */
+  @Override
+  public String toString() {
+    return "EsportsPostAnalysisCommentaryPersona";
+  }
 }
