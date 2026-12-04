@@ -1,0 +1,3 @@
+key=id.remote-first-legal-answer
+domain=72c03ff18b41d817
+shape=lists(oneOf(integers[-3,12],elements(1:8a09935e)))[0,8],integers[0,8]

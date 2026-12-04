@@ -1,5 +1,6 @@
 package org.xxdc.oss.example.bot;
 
+import java.io.Serializable;
 import java.util.concurrent.TimeUnit;
 import java.util.function.ToIntFunction;
 import org.xxdc.oss.example.GameState;
@@ -68,10 +69,11 @@ public sealed interface BotStrategy
    *     strategy
    */
   public static ToIntFunction<GameState> random(BotStrategyConfig config) {
-    return (state) -> {
-      var strategy = new Random(state);
-      return strategy.bestMove();
-    };
+    return (ToIntFunction<GameState> & Serializable)
+        (state) -> {
+          var strategy = new Random(state);
+          return strategy.bestMove();
+        };
   }
 
   /**
@@ -83,10 +85,11 @@ public sealed interface BotStrategy
    *     strategy
    */
   public static ToIntFunction<GameState> minimax(BotStrategyConfig config) {
-    return (state) -> {
-      var strategy = new Minimax(state, config);
-      return strategy.bestMove();
-    };
+    return (ToIntFunction<GameState> & Serializable)
+        (state) -> {
+          var strategy = new Minimax(state, config);
+          return strategy.bestMove();
+        };
   }
 
   /**
@@ -98,10 +101,11 @@ public sealed interface BotStrategy
    *     Alpha-Beta Pruning strategy
    */
   public static ToIntFunction<GameState> alphabeta(BotStrategyConfig config) {
-    return (state) -> {
-      var alphabeta = new AlphaBeta(state, config);
-      return alphabeta.bestMove();
-    };
+    return (ToIntFunction<GameState> & Serializable)
+        (state) -> {
+          var alphabeta = new AlphaBeta(state, config);
+          return alphabeta.bestMove();
+        };
   }
 
   /**
@@ -111,10 +115,11 @@ public sealed interface BotStrategy
    * @return a function that returns the best move for the current game state using a MaxN strategy
    */
   public static ToIntFunction<GameState> maxn(BotStrategyConfig config) {
-    return (state) -> {
-      var maxn = new MaxN(state, config);
-      return maxn.bestMove();
-    };
+    return (ToIntFunction<GameState> & Serializable)
+        (state) -> {
+          var maxn = new MaxN(state, config);
+          return maxn.bestMove();
+        };
   }
 
   /**
@@ -126,10 +131,11 @@ public sealed interface BotStrategy
    *     strategy
    */
   public static ToIntFunction<GameState> paranoid(BotStrategyConfig config) {
-    return (state) -> {
-      var paranoid = new Paranoid(state, config);
-      return paranoid.bestMove();
-    };
+    return (ToIntFunction<GameState> & Serializable)
+        (state) -> {
+          var paranoid = new Paranoid(state, config);
+          return paranoid.bestMove();
+        };
   }
 
   /**
@@ -141,9 +147,10 @@ public sealed interface BotStrategy
    *     Tree Search strategy
    */
   public static ToIntFunction<GameState> mcts(BotStrategyConfig config) {
-    return (state) -> {
-      var montecarlo = new MonteCarloTreeSearch(state, config);
-      return montecarlo.bestMove();
-    };
+    return (ToIntFunction<GameState> & Serializable)
+        (state) -> {
+          var montecarlo = new MonteCarloTreeSearch(state, config);
+          return montecarlo.bestMove();
+        };
   }
 }

@@ -1,0 +1,3 @@
+key=id.config-limits
+domain=2d31d389f3885721
+shape=optionals(integers[0,1000]),optionals(integers[0,1000]),optionals(longs[0,10000]),oneOf(7*integers[-2,2],elements(3:192279dd))

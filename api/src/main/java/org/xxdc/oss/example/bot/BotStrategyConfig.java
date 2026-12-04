@@ -1,5 +1,6 @@
 package org.xxdc.oss.example.bot;
 
+import java.io.Serializable;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -7,7 +8,10 @@ import java.util.concurrent.TimeUnit;
  * depth, and maximum execution time. The {@link Builder} class can be used to construct instances
  * of this class.
  */
-public class BotStrategyConfig {
+public class BotStrategyConfig implements Serializable {
+
+  private static final long serialVersionUID = 1L;
+
   private Integer maxIterations;
   private Integer maxDepth;
   private Long maxTimeMillis;
