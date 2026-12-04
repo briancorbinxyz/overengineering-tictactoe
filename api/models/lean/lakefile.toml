@@ -1,0 +1,13 @@
+# The 3×3 game's rules and its value under perfect play, run as a model the api's tests follow.
+# Core Lean only. `lake build` checks the proofs and builds `tic-tac-toe`, the program
+# `lean("TicTacToe")` runs.
+name = "tictactoe"
+version = "0.1.0"
+defaultTargets = ["TicTacToe", "tic-tac-toe"]
+
+[[lean_lib]]
+name = "TicTacToe"
+
+[[lean_exe]]
+name = "tic-tac-toe"
+root = "Main"
