@@ -85,6 +85,28 @@ public class NativeBoardPropertiesTest {
             });
   }
 
+  /** Any cell, on the board or off it, is valid and held alike on both boards. */
+  @Test
+  public void anyCellIsAnsweredAlike() {
+    forAll(plays(), integers().edges(-1, 9, 16, 25, Integer.MIN_VALUE, Integer.MAX_VALUE))
+        // The native board passed an off-board cell to Rust, whose panic aborts the JVM
+        .example(new Play(3, 3, 0, List.of(0, 0, 0, 0, 0, 0, 0, 0, 0)), -1)
+        .tries(300)
+        .id("native-any-cell")
+        .check(
+            (play, cell) -> {
+              Pair boards = play.last();
+              assertEquals(
+                  boards.nativeBoard().isValidMove(cell), boards.local().isValidMove(cell));
+              for (String player : PLAYERS) {
+                assertEquals(
+                    boards.nativeBoard().hasPlayer(player, cell),
+                    boards.local().hasPlayer(player, cell),
+                    "hasPlayer " + player + " at " + cell);
+              }
+            });
+  }
+
   /** A taken cell can't be taken again, however many moves the board has had. */
   @Test
   public void aTakenCellCannotBeTakenAgain() {

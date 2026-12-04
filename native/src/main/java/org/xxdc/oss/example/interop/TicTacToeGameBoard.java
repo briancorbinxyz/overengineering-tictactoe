@@ -358,6 +358,10 @@ class TicTacToeGameBoard implements GameBoard {
 
   @Override
   public boolean hasPlayer(String playerMarker, int location) {
+    // Rust indexes without a bounds check, and its panic aborts the JVM
+    if (location < 0 || location >= dimension() * dimension()) {
+      return false;
+    }
     return Optional.ofNullable(getPlayerMarkerAtIndex(location))
         .filter(playerMarker::equals)
         .isPresent();
