@@ -68,6 +68,9 @@ public class FramingPropertiesTest {
   @Test
   public void anyClaimedLengthIsReadOrRefused() {
     forAll(integers().edges(-1, 0, Integer.MIN_VALUE), bytes())
+        // receiveBytes allocated what the peer claimed, or threw on a negative length
+        .example(839072878, new byte[] {3})
+        .example(-1, new byte[0])
         .tries(300)
         .id("framing-any-length")
         .check(
