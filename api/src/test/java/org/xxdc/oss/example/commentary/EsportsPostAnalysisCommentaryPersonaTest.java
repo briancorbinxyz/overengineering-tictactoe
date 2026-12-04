@@ -19,6 +19,7 @@ public class EsportsPostAnalysisCommentaryPersonaTest {
   @Test
   public void ordinalSuffixFollowsTheLastTwoDigits() {
     forAll(integers().atLeast(1).edges(11, 12, 13, 111, 112, 113, 1011))
+        .example(111)
         .id("esports-ordinal-suffix")
         .check(n -> assertEquals(persona.withOrdinal(n), n + suffix(n)));
   }
