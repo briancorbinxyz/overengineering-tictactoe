@@ -1,0 +1,3 @@
+key=id.rules-3x3-reachable
+domain=84ac1bce4988b58c
+shape=elements(5478:700e8cd5)

@@ -229,6 +229,8 @@ public class GameRulesPropertiesTest {
   @Test
   public void aGameStopsWhenPlayIsOver() {
     forAll(games(3, 5))
+        // Played on after a draw: XOXOXOXOXOXXOXO_ leaves no chain to win, one cell empty
+        .example(new Play(4, 4, 16, List.of(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0)))
         .tries(100)
         .id("game-stops-when-over")
         .check(

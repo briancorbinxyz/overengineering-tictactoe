@@ -1,0 +1,3 @@
+key=id.symmetry-3x3
+domain=e6cafcb07fb734f1
+shape=elements(5478:700e8cd5),elements(8:44c08ed7)
