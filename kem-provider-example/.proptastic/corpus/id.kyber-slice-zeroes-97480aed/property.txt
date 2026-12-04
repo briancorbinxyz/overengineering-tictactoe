@@ -1,0 +1,3 @@
+key=id.kyber-slice-zeroes
+domain=0b4df082e6ca5e97
+shape=integers[0,32],integers[0,32]

@@ -83,8 +83,7 @@ public class KyberKEMSpi implements KEMSpi {
     };
   }
 
-  private static class KyberEncapsulatorDecapsulatorSpi
-      implements EncapsulatorSpi, DecapsulatorSpi {
+  static class KyberEncapsulatorDecapsulatorSpi implements EncapsulatorSpi, DecapsulatorSpi {
 
     private final PublicKey publicKey;
 
@@ -188,8 +187,12 @@ public class KyberKEMSpi implements KEMSpi {
       Objects.requireNonNull(algorithm, "algorithm");
     }
 
-    /** The caller's slice of the shared secret, labelled with the caller's algorithm. */
-    private static SecretKey slice(byte[] secret, int from, int to, String algorithm) {
+    /**
+     * The caller's slice of the shared secret, labelled with the caller's algorithm. The secret's
+     * buffer is zeroed before this returns, so the whole secret doesn't stay in memory beside the
+     * slice; the caller hands over the buffer and doesn't read it again.
+     */
+    static SecretKey slice(byte[] secret, int from, int to, String algorithm) {
       try {
         // SecretKeySpec refuses an empty array, but KEMSpi allows from == to, as the JDK's own
         // ML-KEM does: that slice is an empty key
