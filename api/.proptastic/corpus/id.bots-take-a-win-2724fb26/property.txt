@@ -1,0 +1,3 @@
+key=id.bots-take-a-win
+domain=271e7693d92392bd
+shape=elements(4:6e1a0707),elements(2358:45e5ea14)

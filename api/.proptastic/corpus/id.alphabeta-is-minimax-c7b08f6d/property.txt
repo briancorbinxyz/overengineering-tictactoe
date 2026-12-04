@@ -1,0 +1,3 @@
+key=id.alphabeta-is-minimax
+domain=d804fe03e5a44719
+shape=elements(4480:bc38fbbd)

@@ -82,6 +82,7 @@ public class BotPropertiesTest {
   public void searchBotsPlayPerfectly() {
     forAll(BOTS, STATES)
         .exhaustively()
+        .example(PERFECT.get(2), new Position(Boards.state(3, "OX______X")))
         .id("bots-play-perfectly")
         .check(
             (bot, position) -> {
@@ -137,6 +138,7 @@ public class BotPropertiesTest {
             .toList();
     forAll(BOTS, positions(threatened))
         .exhaustively()
+        .example(PERFECT.get(2), new Position(Boards.state(3, "XOXOXXO__")))
         .id("bots-block-a-loss")
         .check(
             (bot, position) ->
@@ -151,6 +153,7 @@ public class BotPropertiesTest {
   public void searchBotsReachTheGamesValue() {
     forAll(BOTS, STATES)
         .exhaustively()
+        .example(PERFECT.get(2), new Position(Boards.state(3, "_X_______")))
         .id("bots-reach-the-value")
         .check(
             (bot, position) -> {
