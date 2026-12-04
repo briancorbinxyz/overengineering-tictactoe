@@ -27,7 +27,7 @@ testing {
         // Configure the built-in test suite
         val test by getting(JvmTestSuite::class) {
             // Use TestNG test framework
-            useTestNG("7.5.1")
+            useTestNG("7.11.0")
         }
     }
 }

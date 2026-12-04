@@ -23,13 +23,17 @@ public class EsportsPostAnalysisCommentaryPersona implements CommentaryPersona {
   }
 
   public String withOrdinal(int number) {
+    // 11th, 12th and 13th, and so 111th, 112th, 1013th: the last two digits decide first
+    int lastTwoDigits = number % 100;
     String suffix =
-        switch (number % 10) {
-          case 1 -> (number == 11) ? "th" : "st";
-          case 2 -> (number == 12) ? "th" : "nd";
-          case 3 -> (number == 13) ? "th" : "rd";
-          default -> "th";
-        };
+        (lastTwoDigits >= 11 && lastTwoDigits <= 13)
+            ? "th"
+            : switch (number % 10) {
+              case 1 -> "st";
+              case 2 -> "nd";
+              case 3 -> "rd";
+              default -> "th";
+            };
     return number + suffix;
   }
 }

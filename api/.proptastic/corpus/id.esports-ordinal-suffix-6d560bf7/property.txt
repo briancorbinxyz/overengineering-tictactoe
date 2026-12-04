@@ -1,0 +1,3 @@
+key=id.esports-ordinal-suffix
+domain=5b479250e08d57b1
+shape=oneOf(7*integers[1,2147483647],elements(7:68bcb952))
