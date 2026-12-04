@@ -2,20 +2,25 @@ package org.xxdc.oss.example.security;
 
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
+import java.security.Key;
 import java.security.NoSuchAlgorithmException;
 import java.security.NoSuchProviderException;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.SecureRandom;
 import java.security.spec.AlgorithmParameterSpec;
+import java.util.Arrays;
+import java.util.Objects;
 import javax.crypto.DecapsulateException;
 import javax.crypto.KEM.Encapsulated;
 import javax.crypto.KEMSpi;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
 import org.bouncycastle.jcajce.SecretKeyWithEncapsulation;
 import org.bouncycastle.jcajce.spec.KEMExtractSpec;
 import org.bouncycastle.jcajce.spec.KEMGenerateSpec;
+import org.bouncycastle.pqc.jcajce.interfaces.KyberKey;
 import org.bouncycastle.pqc.jcajce.spec.KyberParameterSpec;
 
 /**
@@ -26,6 +31,9 @@ import org.bouncycastle.pqc.jcajce.spec.KyberParameterSpec;
  * <p>The `KyberEncapsulatorDecapsulatorSpi` inner class implements the actual encapsulation and
  * decapsulation logic, using the Bouncy Castle provider for the underlying Kyber algorithm
  * implementation.
+ *
+ * <p>The key decides the Kyber level. A {@link KyberParameterSpec} is optional: when given, it must
+ * name the key's own level; when {@code null}, the key's level is used.
  *
  * @author Brian Corbin
  */
@@ -38,26 +46,37 @@ public class KyberKEMSpi implements KEMSpi {
   public EncapsulatorSpi engineNewEncapsulator(
       PublicKey publicKey, AlgorithmParameterSpec spec, SecureRandom secureRandom)
       throws InvalidAlgorithmParameterException, InvalidKeyException {
-    if (publicKey == null) {
-      throw new InvalidKeyException("input key is null");
-    }
-    return switch (spec) {
-      case KyberParameterSpec kSpec ->
-          new KyberEncapsulatorDecapsulatorSpi(publicKey, kSpec, secureRandom);
-      default ->
-          throw new InvalidAlgorithmParameterException(
-              "Incompatible spec " + spec.getClass() + " for Kyber.");
-    };
+    var level = levelOf(publicKey, spec);
+    return new KyberEncapsulatorDecapsulatorSpi(publicKey, level, secureRandom);
   }
 
   @Override
   public DecapsulatorSpi engineNewDecapsulator(PrivateKey privateKey, AlgorithmParameterSpec spec)
       throws InvalidAlgorithmParameterException, InvalidKeyException {
-    if (privateKey == null) {
+    var level = levelOf(privateKey, spec);
+    return new KyberEncapsulatorDecapsulatorSpi(privateKey, level);
+  }
+
+  /**
+   * Returns the key's Kyber level, after checking the key is a Kyber key and that the spec, if
+   * there is one, names the same level.
+   */
+  private static KyberParams levelOf(Key key, AlgorithmParameterSpec spec)
+      throws InvalidAlgorithmParameterException, InvalidKeyException {
+    if (key == null) {
       throw new InvalidKeyException("input key is null");
     }
+    if (!(key instanceof KyberKey kyberKey)) {
+      throw new InvalidKeyException("Not a Kyber key: " + key.getAlgorithm());
+    }
+    var keyLevel = KyberParams.byKyberParameterSpec(kyberKey.getParameterSpec());
     return switch (spec) {
-      case KyberParameterSpec kSpec -> new KyberEncapsulatorDecapsulatorSpi(privateKey, kSpec);
+      case null -> keyLevel;
+      case KyberParameterSpec kSpec when kSpec.getName().equals(keyLevel.spec().getName()) ->
+          keyLevel;
+      case KyberParameterSpec kSpec ->
+          throw new InvalidAlgorithmParameterException(
+              "The key is " + keyLevel.spec().getName() + " but the spec says " + kSpec.getName());
       default ->
           throw new InvalidAlgorithmParameterException(
               "Incompatible spec " + spec.getClass() + " for Kyber.");
@@ -67,55 +86,57 @@ public class KyberKEMSpi implements KEMSpi {
   private static class KyberEncapsulatorDecapsulatorSpi
       implements EncapsulatorSpi, DecapsulatorSpi {
 
-    private PublicKey publicKey;
+    private final PublicKey publicKey;
 
-    private PrivateKey privateKey;
+    private final PrivateKey privateKey;
 
-    private KyberParameterSpec parameterSpec;
+    private final KyberParams level;
 
-    private SecureRandom random;
+    private final SecureRandom random;
 
     /**
      * Constructs a new `KyberEncapsulatorDecapsulatorSpi` instance with the given public key, Kyber
-     * parameter specification, and secure random number generator.
+     * level, and secure random number generator.
      *
      * @param publicKey the public key to use for encapsulation
-     * @param parameterSpec the Kyber parameter specification to use
-     * @param random the secure random number generator to use
+     * @param level the key's Kyber level
+     * @param random the secure random number generator to use, or {@code null} for the default
      */
-    public KyberEncapsulatorDecapsulatorSpi(
-        PublicKey publicKey, KyberParameterSpec parameterSpec, SecureRandom random) {
+    KyberEncapsulatorDecapsulatorSpi(PublicKey publicKey, KyberParams level, SecureRandom random) {
       this.publicKey = publicKey;
-      this.parameterSpec = parameterSpec;
+      this.privateKey = null;
+      this.level = level;
       this.random = random;
     }
 
     /**
      * Constructs a new `KyberEncapsulatorDecapsulatorSpi` instance with the given private key and
-     * Kyber parameter specification.
+     * Kyber level.
      *
      * @param privateKey the private key to use for decapsulation
-     * @param parameterSpec the Kyber parameter specification to use
+     * @param level the key's Kyber level
      */
-    public KyberEncapsulatorDecapsulatorSpi(
-        PrivateKey privateKey, KyberParameterSpec parameterSpec) {
+    KyberEncapsulatorDecapsulatorSpi(PrivateKey privateKey, KyberParams level) {
+      this.publicKey = null;
       this.privateKey = privateKey;
-      this.parameterSpec = parameterSpec;
+      this.level = level;
+      this.random = null;
     }
 
     @Override
     public Encapsulated engineEncapsulate(int from, int to, String algorithm) {
+      checkSlice(from, to, algorithm);
       try {
         KeyGenerator keyGenerator = KeyGenerator.getInstance("Kyber", "BCPQC");
-        KEMGenerateSpec kemGenerateSpec = new KEMGenerateSpec(publicKey, parameterSpec.getName());
+        KEMGenerateSpec kemGenerateSpec = new KEMGenerateSpec(publicKey, level.spec().getName());
         if (random == null) {
           keyGenerator.init(kemGenerateSpec);
         } else {
           keyGenerator.init(kemGenerateSpec, random);
         }
-        SecretKeyWithEncapsulation key = (SecretKeyWithEncapsulation) keyGenerator.generateKey();
+        var key = (SecretKeyWithEncapsulation) keyGenerator.generateKey();
         return new Encapsulated(
-            key, key.getEncapsulation(), KyberParams.byKyberParameterSpec(parameterSpec).encode());
+            slice(key.getEncoded(), from, to, algorithm), key.getEncapsulation(), level.encode());
       } catch (NoSuchAlgorithmException
           | NoSuchProviderException
           | InvalidAlgorithmParameterException e) {
@@ -126,12 +147,24 @@ public class KyberKEMSpi implements KEMSpi {
     @Override
     public SecretKey engineDecapsulate(byte[] encapsulation, int from, int to, String algorithm)
         throws DecapsulateException {
+      Objects.requireNonNull(encapsulation, "encapsulation");
+      checkSlice(from, to, algorithm);
+      if (encapsulation.length != level.ciphertextBytes()) {
+        throw new DecapsulateException(
+            "Expected a "
+                + level.ciphertextBytes()
+                + "-byte "
+                + level
+                + " ciphertext, got "
+                + encapsulation.length
+                + " bytes.");
+      }
       try {
         KeyGenerator keyGenerator = KeyGenerator.getInstance("Kyber", "BCPQC");
         KEMExtractSpec kemExtractSpec =
-            new KEMExtractSpec(privateKey, encapsulation, parameterSpec.getName());
+            new KEMExtractSpec(privateKey, encapsulation, level.spec().getName());
         keyGenerator.init(kemExtractSpec);
-        return keyGenerator.generateKey();
+        return slice(keyGenerator.generateKey().getEncoded(), from, to, algorithm);
       } catch (NoSuchAlgorithmException
           | NoSuchProviderException
           | InvalidAlgorithmParameterException e) {
@@ -141,12 +174,27 @@ public class KyberKEMSpi implements KEMSpi {
 
     @Override
     public int engineSecretSize() {
-      return KyberParams.byKyberParameterSpec(parameterSpec).parameters().getSessionKeySize();
+      return KyberParams.SECRET_BYTES;
     }
 
     @Override
     public int engineEncapsulationSize() {
-      return KyberParams.byKyberParameterSpec(parameterSpec).parameters().getSessionKeySize();
+      return level.ciphertextBytes();
+    }
+
+    /** Checks a requested slice as {@link KEMSpi} requires, before any work is done. */
+    private static void checkSlice(int from, int to, String algorithm) {
+      Objects.checkFromToIndex(from, to, KyberParams.SECRET_BYTES);
+      Objects.requireNonNull(algorithm, "algorithm");
+    }
+
+    /** The caller's slice of the shared secret, labelled with the caller's algorithm. */
+    private static SecretKey slice(byte[] secret, int from, int to, String algorithm) {
+      try {
+        return new SecretKeySpec(Arrays.copyOfRange(secret, from, to), algorithm);
+      } finally {
+        Arrays.fill(secret, (byte) 0);
+      }
     }
   }
 }

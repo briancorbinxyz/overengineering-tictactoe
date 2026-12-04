@@ -1,66 +1,71 @@
 package org.xxdc.oss.example.security;
 
+import java.nio.charset.StandardCharsets;
 import java.security.spec.AlgorithmParameterSpec;
-import java.util.HashMap;
-import java.util.Map;
 import org.bouncycastle.pqc.crypto.crystals.kyber.KyberParameters;
 import org.bouncycastle.pqc.jcajce.spec.KyberParameterSpec;
 
 /**
- * Unify the bouncy castle kyber parameters, spec and JDK {@code AlgorithmParameterSpec}
+ * Unify the bouncy castle kyber parameters, spec and JDK {@code AlgorithmParameterSpec}.
+ *
+ * <p>Each level carries its own facts: the Bouncy Castle parameters, the matching {@link
+ * KyberParameterSpec}, and the length in bytes of its ciphertext (the encapsulation). Every level
+ * shares a 32-byte secret.
  *
  * @author Brian Corbin
  */
 public enum KyberParams {
   /** Kyber-512 */
-  Kyber512(KyberParameters.kyber512),
+  Kyber512(KyberParameters.kyber512, KyberParameterSpec.kyber512, 768),
   /** Kyber-768 */
-  Kyber768(KyberParameters.kyber768),
+  Kyber768(KyberParameters.kyber768, KyberParameterSpec.kyber768, 1088),
   /** Kyber-1024 */
-  Kyber1024(KyberParameters.kyber1024);
+  Kyber1024(KyberParameters.kyber1024, KyberParameterSpec.kyber1024, 1568);
 
-  private static Map<KyberParameterSpec, KyberParams> paramsBySpec;
-
-  private static Map<Class<? extends KyberParameterSpec>, KyberParameterSpec> specsBySpecClass;
+  /** The length in bytes of the shared secret, the same at every level. */
+  public static final int SECRET_BYTES = 32;
 
   private final KyberParameters params;
 
-  static {
-    paramsBySpec = new HashMap<>(3);
-    paramsBySpec.put(KyberParameterSpec.kyber512, Kyber512);
-    paramsBySpec.put(KyberParameterSpec.kyber768, Kyber768);
-    paramsBySpec.put(KyberParameterSpec.kyber1024, Kyber1024);
+  private final KyberParameterSpec spec;
 
-    specsBySpecClass = new HashMap<>(3);
-    specsBySpecClass.put(KyberParameterSpec.kyber512.getClass(), KyberParameterSpec.kyber512);
-    specsBySpecClass.put(KyberParameterSpec.kyber768.getClass(), KyberParameterSpec.kyber768);
-    specsBySpecClass.put(KyberParameterSpec.kyber1024.getClass(), KyberParameterSpec.kyber1024);
+  private final int ciphertextBytes;
+
+  KyberParams(KyberParameters params, KyberParameterSpec spec, int ciphertextBytes) {
+    this.params = params;
+    this.spec = spec;
+    this.ciphertextBytes = ciphertextBytes;
   }
 
   /**
    * Returns the {@link KyberParams} instance corresponding to the given {@link KyberParameterSpec}.
    *
+   * <p>Specs are matched by name, so a spec equal to one of the three levels is found even when it
+   * isn't the same object.
+   *
    * @param spec the {@link KyberParameterSpec} to get the {@link KyberParams} for
-   * @return the {@link KyberParams} instance corresponding to the given {@link KyberParameterSpec}
+   * @return the matching {@link KyberParams}
+   * @throws IllegalArgumentException if the spec names no Kyber level
    */
   public static KyberParams byKyberParameterSpec(KyberParameterSpec spec) {
-    return paramsBySpec.get(spec);
+    for (var level : values()) {
+      if (level.spec.getName().equals(spec.getName())) {
+        return level;
+      }
+    }
+    throw new IllegalArgumentException("Not a Kyber level: " + spec.getName());
   }
 
   /**
-   * Returns a new {@link AlgorithmParameterSpec} instance of the specified class, based on the
-   * corresponding {@link KyberParameterSpec} in the {@link #specsBySpecClass} map.
+   * Returns the {@link KyberParameterSpec} for this level, as the requested spec class.
    *
    * @param <T> the type of {@link AlgorithmParameterSpec} to return
-   * @param spec the class of {@link AlgorithmParameterSpec} to return
-   * @return a new instance of the specified {@link AlgorithmParameterSpec} class
+   * @param specClass the class of {@link AlgorithmParameterSpec} to return
+   * @return this level's spec
+   * @throws ClassCastException if this level's spec is not a {@code specClass}
    */
-  public static <T extends AlgorithmParameterSpec> T newParameterSpec(Class<T> spec) {
-    return spec.cast(specsBySpecClass.get(spec));
-  }
-
-  KyberParams(KyberParameters params) {
-    this.params = params;
+  public <T extends AlgorithmParameterSpec> T parameterSpec(Class<T> specClass) {
+    return specClass.cast(spec);
   }
 
   /**
@@ -75,21 +80,40 @@ public enum KyberParams {
   }
 
   /**
+   * Returns the {@link KyberParameterSpec} for this level.
+   *
+   * @return this level's spec
+   */
+  public KyberParameterSpec spec() {
+    return this.spec;
+  }
+
+  /**
+   * Returns the exact length in bytes of this level's ciphertext (the encapsulation).
+   *
+   * @return the ciphertext length in bytes
+   */
+  public int ciphertextBytes() {
+    return this.ciphertextBytes;
+  }
+
+  /**
    * Returns the {@link KyberParams} instance corresponding to the provided encoded parameter bytes.
    *
    * @param encodedParams the encoded bytes representing a {@link KyberParams} instance
    * @return the {@link KyberParams} instance corresponding to the provided encoded parameter bytes
+   * @throws IllegalArgumentException if the bytes name no Kyber level
    */
   public static KyberParams fromEncoded(byte[] encodedParams) {
-    return valueOf(new String(encodedParams));
+    return valueOf(new String(encodedParams, StandardCharsets.UTF_8));
   }
 
   /**
-   * Encodes this {@link KyberParams} instance as a byte array.
+   * Encodes this {@link KyberParams} instance as a byte array: the level's name.
    *
    * @return a byte array representation of this {@link KyberParams} instance
    */
   public byte[] encode() {
-    return name().getBytes();
+    return name().getBytes(StandardCharsets.UTF_8);
   }
 }
