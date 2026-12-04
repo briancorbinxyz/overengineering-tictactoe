@@ -58,13 +58,14 @@ public class TcpProtocolPropertiesTest {
   @Test
   public void aNextMoveMessageRoundTrips() {
     forAll(sent())
+        // A line terminator in a marker stopped the old regular expression matching at all
+        .example(new Sent(List.of("a", "\u0085"), 2, 2, List.of()))
         .tries(300)
         .id("protocol-next-move-round-trip")
         .check(
             sent -> {
               GameState state = sent.state();
-              String message =
-                  String.format(TcpProtocol.NEXT_MOVE_JSON_FORMAT, state.asJsonString());
+              String message = TcpProtocol.nextMoveMessage(state);
               GameState read = TcpProtocol.fromNextMoveState(message).orElseThrow();
               assertEquals(read.playerMarkers(), state.playerMarkers(), "markers");
               assertEquals(read.currentPlayerIndex(), state.currentPlayerIndex(), "whose turn");
@@ -78,11 +79,13 @@ public class TcpProtocolPropertiesTest {
   @Test
   public void aStartMessageRoundTrips() {
     forAll(strings().nonEmpty())
+        // A quote ended the old unescaped marker early
+        .example("a\"")
         .tries(300)
         .id("protocol-start-round-trip")
         .check(
             marker -> {
-              String message = String.format(TcpProtocol.GAME_STARTED_JSON_FORMAT, marker);
+              String message = TcpProtocol.startMessage(marker);
               assertEquals(TcpProtocol.fromGameStartedState(message).orElseThrow(), marker);
             });
   }
@@ -97,6 +100,21 @@ public class TcpProtocolPropertiesTest {
             text -> {
               assertTrue(TcpProtocol.fromNextMoveState(text) != null);
               assertTrue(TcpProtocol.fromGameStartedState(text) != null);
+            });
+  }
+
+  /** A real message with one character changed is read or refused, never thrown on. */
+  @Test
+  public void aDamagedMessageIsReadOrRefused() {
+    forAll(sent(), integers().atLeast(0).atMost(400), strings().ofLength(1))
+        .tries(500)
+        .id("protocol-damaged-message")
+        .check(
+            (sent, at, replacement) -> {
+              String message = TcpProtocol.nextMoveMessage(sent.state());
+              int i = at % message.length();
+              String damaged = message.substring(0, i) + replacement + message.substring(i + 1);
+              assertTrue(TcpProtocol.fromNextMoveState(damaged) != null);
             });
   }
 }

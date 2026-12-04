@@ -18,6 +18,7 @@ import java.util.stream.IntStream;
 import org.xxdc.oss.example.GameBoard;
 import org.xxdc.oss.example.GameBoardLocalImpl;
 import org.xxdc.oss.example.InvalidMoveException;
+import org.xxdc.oss.example.JsonSerializable;
 import org.xxdc.oss.example.PlayerIds;
 
 /**
@@ -232,7 +233,7 @@ class TicTacToeGameBoard implements GameBoard {
         .append(
             IntStream.range(0, dimension * dimension)
                 .mapToObj(i -> getPlayerMarkerAtIndex(i))
-                .map(m -> m == null ? "null" : "\"" + m + "\"")
+                .map(m -> m == null ? "null" : JsonSerializable.quote(m))
                 .collect(Collectors.joining(",", "[", "]")));
     json.append("}");
     return json.toString();

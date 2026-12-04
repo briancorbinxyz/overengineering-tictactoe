@@ -4,17 +4,15 @@ import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
 import java.util.List;
-import java.util.regex.Matcher;
 import org.testng.annotations.Test;
 
 public class TcpProtocolTest {
 
   @Test
-  public void testNextMoveRegexMatchesNextMoveMessage() {
+  public void testNextMoveMessageIsRead() {
     String msg =
         "{\"version\":1,\"message\":\"nextMove\",\"state\":{\"playerMarkers\":[\"X\",\"O\"],\"currentPlayerIndex\":1,\"board\":{\"dimension\":3,\"content\":[\"X\",null,\"O\",null,\"X\",null,\"X\",null,\"O\"]}}}";
-    Matcher matcher = TcpProtocol.NEXT_MOVE_JSON_PATTERN.matcher(msg);
-    assertTrue(matcher.matches());
+    assertTrue(TcpProtocol.fromNextMoveState(msg).isPresent());
   }
 
   @Test

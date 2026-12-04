@@ -1,0 +1,3 @@
+key=id.protocol-damaged-message
+domain=c2c4232bcee0c6d9
+shape=domain(source),integers[0,400],strings[1,1]
