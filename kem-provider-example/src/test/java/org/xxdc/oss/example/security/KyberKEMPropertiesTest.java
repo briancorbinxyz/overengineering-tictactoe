@@ -72,6 +72,8 @@ public class KyberKEMPropertiesTest {
             any(KyberParams.class),
             integers().atLeast(-1).atMost(33),
             integers().atLeast(-1).atMost(33))
+        // An empty slice threw IllegalArgumentException("Empty key")
+        .example(KyberParams.Kyber512, 0, 0)
         .exhaustively()
         .id("kyber-slices")
         .check(

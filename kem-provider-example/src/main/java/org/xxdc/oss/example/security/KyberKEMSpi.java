@@ -191,10 +191,34 @@ public class KyberKEMSpi implements KEMSpi {
     /** The caller's slice of the shared secret, labelled with the caller's algorithm. */
     private static SecretKey slice(byte[] secret, int from, int to, String algorithm) {
       try {
-        return new SecretKeySpec(Arrays.copyOfRange(secret, from, to), algorithm);
+        // SecretKeySpec refuses an empty array, but KEMSpi allows from == to, as the JDK's own
+        // ML-KEM does: that slice is an empty key
+        return from == to
+            ? new EmptySecretKey(algorithm)
+            : new SecretKeySpec(Arrays.copyOfRange(secret, from, to), algorithm);
       } finally {
         Arrays.fill(secret, (byte) 0);
       }
+    }
+  }
+
+  /** The empty slice of a shared secret: a key of no bytes. */
+  private record EmptySecretKey(String algorithm) implements SecretKey {
+    private static final long serialVersionUID = 1L;
+
+    @Override
+    public String getAlgorithm() {
+      return algorithm;
+    }
+
+    @Override
+    public String getFormat() {
+      return "RAW";
+    }
+
+    @Override
+    public byte[] getEncoded() {
+      return new byte[0];
     }
   }
 }
