@@ -30,6 +30,11 @@ public class TcpTransportTest {
     createClientServerGame(BotPlayer::new, BotPlayer::new);
   }
 
+  @Test(timeOut = 30000)
+  public void testCanPlayThreeInARowOnFiveByFiveOverTcp() throws Exception {
+    createClientServerGame(BotPlayer::new, BotPlayer::new, 5, 3);
+  }
+
   @Ignore("This is a manual test that needs to be run manually")
   public void testCanCreateClientServerHumanBotGame() throws Exception {
     createClientServerGame(HumanPlayer::new, BotPlayer::new);
@@ -42,38 +47,47 @@ public class TcpTransportTest {
    */
   private void createClientServerGame(Supplier<Player> p1Supplier, Supplier<Player> p2Supplier)
       throws Exception {
+    createClientServerGame(p1Supplier, p2Supplier, 3, 3);
+  }
+
+  private void createClientServerGame(
+      Supplier<Player> p1Supplier, Supplier<Player> p2Supplier, int dimension, int chainLength)
+      throws Exception {
     try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
         var serverSocket = new ServerSocket(0, 2, InetAddress.getLoopbackAddress())) {
       int port = serverSocket.getLocalPort();
       log.log(Level.INFO, "[Server] Game Server started. Listening on port {0,number,#}.", port);
 
       var client1 = startClientAsync(port, p1Supplier, executor);
-      var client1Socket = serverSocket.accept();
-      var client2 = startClientAsync(port, p2Supplier, executor);
-      var client2Socket = serverSocket.accept();
-
-      try (var game = createSecureGame(client1Socket, client2Socket)) {
-        log.log(Level.INFO, "[Server] Game started.");
-        game.play();
-        log.log(Level.INFO, "[Server] Game complete.");
-        assertTrue(game.history().getLast().isTerminal(), "the game should play to the end");
+      // The accepted sockets close if the server side fails, so the clients stop waiting and the
+      // server's exception fails the test rather than the timeout.
+      try (var client1Socket = serverSocket.accept()) {
+        var client2 = startClientAsync(port, p2Supplier, executor);
+        try (var client2Socket = serverSocket.accept();
+            var game = createSecureGame(client1Socket, client2Socket, dimension, chainLength)) {
+          log.log(Level.INFO, "[Server] Game started.");
+          game.play();
+          log.log(Level.INFO, "[Server] Game complete.");
+          assertTrue(game.history().getLast().isTerminal(), "the game should play to the end");
+        }
+        // A client that failed (connecting, negotiating keys, or on a message it couldn't read)
+        // fails the test here, with its exception as the cause.
+        client2.get(10, TimeUnit.SECONDS);
       }
-
-      // A client that failed (connecting, negotiating keys, or on a message it couldn't read)
-      // fails the test here, with its exception as the cause.
       client1.get(10, TimeUnit.SECONDS);
-      client2.get(10, TimeUnit.SECONDS);
     }
   }
 
-  private Game createSecureGame(Socket client1Socket, Socket client2Socket) {
+  private Game createSecureGame(
+      Socket client1Socket, Socket client2Socket, int dimension, int chainLength) {
     log.log(
         Level.INFO,
         "[Server] Clients [{0,number,#}, {1,number,#}] connected. Game ready to start.",
         client1Socket.getPort(),
         client2Socket.getPort());
     return new Game(
-        3,
+        dimension,
+        chainLength,
         false,
         new PlayerNode.Remote("X", new TcpTransportServer(client1Socket)),
         new PlayerNode.Remote("O", new TcpTransportServer(client2Socket)));
