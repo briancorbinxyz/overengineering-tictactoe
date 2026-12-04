@@ -4,6 +4,7 @@ import static io.proptastic.Proptastic.domain;
 import static io.proptastic.Proptastic.forAll;
 import static io.proptastic.Proptastic.integers;
 import static io.proptastic.Proptastic.lists;
+import static io.proptastic.Proptastic.oneOf;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertThrows;
 
@@ -88,9 +89,15 @@ public class NativeBoardPropertiesTest {
   /** Any cell, on the board or off it, is valid and held alike on both boards. */
   @Test
   public void anyCellIsAnsweredAlike() {
-    forAll(plays(), integers().edges(-1, 9, 16, 25, Integer.MIN_VALUE, Integer.MAX_VALUE))
+    // Cells on the board as often as off it, whatever the number of tries
+    var cells =
+        oneOf(
+            integers().atLeast(0).atMost(24),
+            integers().edges(-1, 9, 16, 25, Integer.MIN_VALUE, Integer.MAX_VALUE));
+    forAll(plays(), cells)
         // The native board passed an off-board cell to Rust, whose panic aborts the JVM
         .example(new Play(3, 3, 0, List.of(0, 0, 0, 0, 0, 0, 0, 0, 0)), -1)
+        .example(new Play(3, 3, 9, List.of(0, 0, 0, 0, 0, 0, 0, 0, 0)), 0)
         .tries(300)
         .id("native-any-cell")
         .check(

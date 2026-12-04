@@ -1,0 +1,3 @@
+key=id.personas-every-kind
+domain=29dcfaedc0673182
+shape=elements(5:d86eb2db),elements(3:7f8020c7),integers[1,13]
