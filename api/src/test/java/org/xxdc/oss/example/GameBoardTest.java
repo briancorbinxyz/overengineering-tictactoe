@@ -86,9 +86,9 @@ public class GameBoardTest {
     assertFalse(gameBoard.hasPlayer("O", 8));
   }
 
-  // --- Configurable chain length tests (T008, T010, T011, T012, T017) ---
+  // --- Configurable chain length tests ---
 
-  // T010: Default chainLength equals dimension
+  // Default chainLength equals dimension
   @Test
   public void testDefaultChainLengthEqualsDimension() {
     var board = GameBoard.withDimension(3);
@@ -97,7 +97,7 @@ public class GameBoardTest {
     assertEquals(board5.chainLength(), 5);
   }
 
-  // T008(a): 3x3 with default chainLength=3 detects wins (backward compat)
+  // 3x3 with default chainLength=3 detects wins (backward compat)
   @Test
   public void testDefaultChainLength3x3DetectsRowWin() {
     var board =
@@ -135,8 +135,7 @@ public class GameBoardTest {
     assertTrue(board.hasChain("X"));
   }
 
-  // T008(b): 5x5 with chainLength=3 detects 3-in-a-row
-  // T011: Same scenario for US2
+  // 5x5 with chainLength=3 detects 3-in-a-row
   @Test
   public void testCustomChainLength3On5x5DetectsRowWin() {
     var board =
@@ -197,7 +196,7 @@ public class GameBoardTest {
     assertTrue(board.hasChain("X"));
   }
 
-  // T008(c): 5x5 with chainLength=3, 2-in-a-row is NOT a win
+  // 5x5 with chainLength=3, 2-in-a-row is NOT a win
   @Test
   public void testCustomChainLength3On5x5DoesNotDetect2InARow() {
     var board =
@@ -213,13 +212,13 @@ public class GameBoardTest {
     assertFalse(board.hasChain("X"));
   }
 
-  // T008(d): chainLength > dimension throws
+  // chainLength > dimension throws
   @Test(expectedExceptions = IllegalArgumentException.class)
   public void testChainLengthGreaterThanDimensionThrows() {
     GameBoard.withDimension(3, 4);
   }
 
-  // T008(e): chainLength < 2 throws
+  // chainLength < 2 throws
   @Test(expectedExceptions = IllegalArgumentException.class)
   public void testChainLengthLessThan2Throws() {
     GameBoard.withDimension(3, 1);
@@ -235,7 +234,7 @@ public class GameBoardTest {
     GameBoard.withDimension(3, -1);
   }
 
-  // T008(f): withMove preserves chainLength
+  // withMove preserves chainLength
   @Test
   public void testWithMovePreservesChainLength() {
     var board = GameBoard.withDimension(5, 3);
@@ -244,7 +243,7 @@ public class GameBoardTest {
     assertEquals(boardAfterMove.chainLength(), 3);
   }
 
-  // T008(h): chainLength preserved after multiple withMove calls (FR-010 immutability)
+  // chainLength preserved after multiple withMove calls (boards are immutable)
   @Test
   public void testChainLengthPreservedAfterMultipleMoves() {
     var board = GameBoard.withDimension(5, 3);
@@ -254,7 +253,7 @@ public class GameBoardTest {
     assertEquals(board.chainLength(), 3);
   }
 
-  // T008(g): hasWinnableChain returns false when no K-length window remains
+  // hasWinnableChain returns false when no K-length window remains
   @Test
   public void testHasWinnableChainReturnsFalseWhenBlocked() {
     // 3x3 board with chainLength=3, all rows/cols/diags blocked
@@ -282,7 +281,7 @@ public class GameBoardTest {
     assertTrue(board.hasWinnableChain());
   }
 
-  // T012: 5x5 with chainLength=5 behaves same as default
+  // 5x5 with chainLength=5 behaves same as default
   @Test
   public void testChainLength5On5x5EqualsDefault() {
     var boardDefault =
@@ -308,7 +307,7 @@ public class GameBoardTest {
     assertTrue(boardExplicit.hasChain("X"));
   }
 
-  // T017: chainLength=2 on 3x3 succeeds (valid edge case)
+  // chainLength=2 on 3x3 succeeds (valid edge case)
   @Test
   public void testChainLength2On3x3IsValid() {
     var board = GameBoard.withDimension(3, 2);

@@ -29,7 +29,7 @@ public class TcpProtocolTest {
     assertEquals(state.board().availableMoves(), List.of(1, 3, 5, 7));
   }
 
-  // --- T019: Protocol v2 chain length tests ---
+  // --- Protocol v2 chain length tests ---
 
   @Test
   public void testV2StartMessageCarriesTheMarker() {
