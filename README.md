@@ -195,6 +195,11 @@ app/scripts/2a_aot_record_create_one_step.sh
 hyperfine -n standard './scripts/bench.sh' -n aot './scripts/bench.sh --aot'
 ```
 
+#### Tests and coverage
+
+- `./gradlew test -PskipSigning=true` runs every module's TestNG tests, then writes each module's JaCoCo report to `<module>/build/reports/jacoco/test/` (HTML and XML). Each module is measured by its own tests only.
+- `python3 scripts/coverage.py` prints the modules' line, branch and instruction coverage as a table. CI adds the same table to each run's summary and keeps the reports as an artifact.
+
 #### Simple Web Server (JEP 408)
 
 - Serve the project directory (e.g., to host `index.html`) using JDK’s built-in `jwebserver` via the helper script `serve.sh` (wraps `jwebserver`). Usage: `serve.sh <port> <directory>`:

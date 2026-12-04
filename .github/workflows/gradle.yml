@@ -37,6 +37,18 @@ jobs:
     - name: Build with Gradle Wrapper
       run: ./gradlew build
 
+    # Each module's JaCoCo coverage, from its own tests (reports only, no gate yet)
+    - name: Coverage summary
+      if: ${{ !cancelled() }}
+      run: python3 scripts/coverage.py >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload coverage reports
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage
+        path: '*/build/reports/jacoco/test/'
+
     # NOTE: The Gradle Wrapper is the default and recommended way to run Gradle (https://docs.gradle.org/current/userguide/gradle_wrapper.html).
     # If your project does not have the Gradle Wrapper configured, you can use the following configuration to run Gradle with a specified version.
     #
