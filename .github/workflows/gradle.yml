@@ -69,6 +69,7 @@ jobs:
       uses: gradle/actions/dependency-submission@dbbdc275be76ac10734476cc723d82dfe7ec6eda # v3.4.2
 
 env:
-  ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ vars.SIGNING_KEY_ID }}
-  ORG_GRADLE_PROJECT_singingInMemoryKey: ${{ secrets.SIGNING_KEY }}
-  ORG_GRADLE_PROJECT_singingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
+  # CI builds and tests; it never publishes, so it needs no signing keys. The publish
+  # workflows (gradle-publish-*.yml) sign with their own. Without this, the build's signing
+  # block stops both jobs at configuration time.
+  ORG_GRADLE_PROJECT_skipSigning: 'true'
