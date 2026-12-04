@@ -123,6 +123,8 @@ public class ParanoidPropertiesTest {
   @Test
   public void aLineItCouldNotFinishIsNotALoss() {
     forAll(both(), integers().atLeast(1).atMost(3))
+        // A cutoff scored as a loss tied with a real one; Paranoid (O) took 3
+        .example(Position.of("XOX______", "XO"), 3)
         .exhaustively()
         .id("paranoid-depth-limit")
         .check(
@@ -232,5 +234,52 @@ public class ParanoidPropertiesTest {
       }
       return null;
     }
+  }
+
+  /** Alpha-beta prunes only what the full search would never pick: both take the same move. */
+  @Test
+  public void pruningNeverChangesTheMove() {
+    forAll(both())
+        .exhaustively()
+        .id("paranoid-pruned-is-unpruned")
+        .check(
+            position ->
+                org.testng.Assert.assertEquals(
+                    new Paranoid(position.state).bestMove(),
+                    Paranoid.unpruned(position.state, BotStrategyConfig.empty()).bestMove()));
+  }
+
+  /** The same on 4×4, three in a row, three players, searched four moves deep. */
+  @Test
+  public void pruningNeverChangesTheMoveOnLargerBoards() {
+    var config = BotStrategyConfig.newBuilder().maxDepth(4).build();
+    forAll(fourByFour())
+        .tries(100)
+        .id("paranoid-pruned-is-unpruned-4x4")
+        .check(
+            position ->
+                org.testng.Assert.assertEquals(
+                    new Paranoid(position.state, config).bestMove(),
+                    Paranoid.unpruned(position.state, config).bestMove()));
+  }
+
+  /** States three players reach on 4×4, three in a row, by random legal play. */
+  static Domain<Position> fourByFour() {
+    return io.proptastic.Proptastic.domain(
+        source -> {
+          GameState state = new GameState(GameBoard.withDimension(4, 3), THREE, 0);
+          int moves = source.draw(integers().atLeast(0).atMost(12));
+          for (int i = 0; i < moves && !state.isTerminal(); i++) {
+            List<Integer> open = state.board().availableMoves();
+            state =
+                state.afterPlayerMoves(
+                    open.get(source.draw(integers().atLeast(0).atMost(open.size() - 1))));
+          }
+          if (state.isTerminal()) {
+            // a finished game has no move to choose: step back to the state before it
+            state = new GameState(GameBoard.withDimension(4, 3), THREE, 0);
+          }
+          return new Position(state);
+        });
   }
 }

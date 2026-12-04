@@ -5,11 +5,15 @@ import java.lang.System.Logger.Level;
 import org.xxdc.oss.example.GameState;
 
 /**
- * Implements a "paranoid" bot strategy for a game. The bot tries to maximize its own score while
- * minimizing the opponent's score. The strategy uses a recursive minimax algorithm to evaluate the
- * best move for the current game state. The bot will choose the move that results in the highest
- * score for itself, assuming the opponent will make the move that results in the lowest score for
- * the bot.
+ * The paranoid search (Sturtevant and Korf, "On Pruning Techniques for Multi-Player Games", AAAI
+ * 2000) for any number of players. The player to move at the root maximizes its own score, and
+ * every other player, as one coalition against it, minimizes that same score: a win by any of them
+ * is the root's loss. A node is the root's when the root player is to move there, the coalition's
+ * otherwise, so with three players the levels run root, coalition, coalition. That reduces the game
+ * to two sides, and alpha-beta pruning applies as it does to any two-player game.
+ *
+ * <p>Wins and losses count by how soon they come; a full board is a draw; a search cut off at the
+ * configured maximum depth scores the position as unknown, a draw, never as a loss.
  */
 public final class Paranoid implements BotStrategy {
 
@@ -21,6 +25,7 @@ public final class Paranoid implements BotStrategy {
 
   private final GameState initialState;
   private final BotStrategyConfig config;
+  private final boolean prune;
 
   /**
    * Constructs a new Paranoid bot strategy with the given initial game state.
@@ -28,8 +33,7 @@ public final class Paranoid implements BotStrategy {
    * @param initialState the initial game state for the bot to analyze
    */
   public Paranoid(GameState initialState) {
-    this.initialState = initialState;
-    this.config = BotStrategyConfig.empty();
+    this(initialState, BotStrategyConfig.empty());
   }
 
   /**
@@ -39,58 +43,81 @@ public final class Paranoid implements BotStrategy {
    * @param config the configuration settings for the bot strategy
    */
   public Paranoid(GameState initialState, BotStrategyConfig config) {
+    this(initialState, config, true);
+  }
+
+  /**
+   * Constructs a Paranoid bot that searches every node, without pruning: the reference its pruned
+   * search is tested against.
+   */
+  static Paranoid unpruned(GameState initialState, BotStrategyConfig config) {
+    return new Paranoid(initialState, config, false);
+  }
+
+  private Paranoid(GameState initialState, BotStrategyConfig config, boolean prune) {
     this.initialState = initialState;
     this.config = config;
+    this.prune = prune;
   }
 
   @Override
   public int bestMove() {
     int bestMove = -1;
     int maxScore = Integer.MIN_VALUE;
-
+    int alpha = -Integer.MAX_VALUE;
     for (int move : initialState.board().availableMoves()) {
       GameState newState = initialState.afterPlayerMoves(move);
-      int score = paranoid(newState, 0);
+      int score = paranoid(newState, 0, alpha, Integer.MAX_VALUE);
       log(move, score, 0);
+      // strict: the first best move wins a tie, pruned or not
       if (score > maxScore) {
         maxScore = score;
         bestMove = move;
+      }
+      if (prune) {
+        alpha = Math.max(alpha, maxScore);
       }
     }
     return bestMove;
   }
 
-  private int paranoid(GameState state, int depth) {
+  private int paranoid(GameState state, int depth, int alpha, int beta) {
     // Terminal state checks
     if (state.hasChain(maximizer())) {
       return MAX_SCORE - depth;
     } else if (state.lastPlayerIndex() != maximizerIndex() && state.lastPlayerHasChain()) {
+      // someone else won: the coalition wins
       return MIN_SCORE + depth;
     } else if (!state.hasMovesAvailable()) {
       // A draw is neither side's win: it scores between any win and any loss
       return DRAW_SCORE;
     } else if (config.exceedsMaxDepth(depth)) {
-      return MIN_SCORE + depth;
+      // Not looked at, so not known: neutral, as Minimax scores it, never a loss
+      return DRAW_SCORE;
     }
 
     if (maximizerIndex() == state.currentPlayerIndex()) {
       // Our turn: maximize our score
-      int maxScore = -Integer.MAX_VALUE;
+      int value = -Integer.MAX_VALUE;
       for (int move : state.availableMoves()) {
-        GameState newState = state.afterPlayerMoves(move);
-        int score = paranoid(newState, depth + 1);
-        maxScore = Math.max(maxScore, score);
+        value = Math.max(value, paranoid(state.afterPlayerMoves(move), depth + 1, alpha, beta));
+        alpha = Math.max(alpha, value);
+        if (prune && alpha >= beta) {
+          break; // the coalition already has something better elsewhere
+        }
       }
-      return maxScore;
+      return value;
     } else {
-      // Opponent's turn: minimize our score
-      int minScore = Integer.MAX_VALUE;
+      // Any other player's turn: the coalition minimizes our score
+      int value = Integer.MAX_VALUE;
       for (int move : state.availableMoves()) {
-        GameState newState = state.afterPlayerMoves(move);
-        int score = paranoid(newState, depth + 1);
-        minScore = Math.min(minScore, score);
+        value = Math.min(value, paranoid(state.afterPlayerMoves(move), depth + 1, alpha, beta));
+        beta = Math.min(beta, value);
+        if (prune && alpha >= beta) {
+          break; // we already have something better elsewhere
+        }
       }
-      return minScore;
+      return value;
     }
   }
 
