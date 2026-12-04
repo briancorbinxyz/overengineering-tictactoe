@@ -1,0 +1,3 @@
+key=id.json-round-trip
+domain=8f8b34665e25278e
+shape=oneOf(oneOf(strings[0,100],longs[-9223372036854775808,9223372036854775807],booleans,elements(1:33e374f8)),lists(oneOf(strings[0,100],longs[-9223372036854775808,9223372036854775807],booleans,elements(1:33e374f8)))[0,4],maps(strings[0,100],oneOf(strings[0,100],longs[-9223372036854775808,9223372036854775807],booleans,elements(1:33e374f8)))[0,4],lists(lists(oneOf(strings[0,100],longs[-9223372036854775808,9223372036854775807],booleans,elements(1:33e374f8)))[0,3])[0,3]),elements(3:37a82b61)
