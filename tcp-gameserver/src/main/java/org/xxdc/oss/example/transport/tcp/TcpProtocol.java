@@ -1,11 +1,13 @@
 package org.xxdc.oss.example.transport.tcp;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.xxdc.oss.example.GameBoard;
 import org.xxdc.oss.example.GameState;
+import org.xxdc.oss.example.InvalidMoveException;
+import org.xxdc.oss.example.JsonSerializable;
 
 /**
  * Provides utility methods for parsing and formatting JSON messages used in the TCP protocol for
@@ -35,25 +37,9 @@ public class TcpProtocol {
   public static final String GAME_STARTED_JSON_FORMAT =
       "{" + "\"version\":2," + "\"message\":\"start\"," + "\"assignedPlayerMarker\":\"%s\"" + "}";
 
-  /**
-   * A regular expression pattern that matches a JSON string representing a "game started" message.
-   * Accepts v1 and v2, and a start message that also carries a chainLength field.
-   */
-  public static final Pattern GAME_STARTED_JSON_PATTERN =
-      Pattern.compile(
-          "\\{\\\"version\\\":(\\d+),\\\"message\\\":\\\"([^\\\"]+)\\\","
-              + "\\\"assignedPlayerMarker\\\":\\\"([^\\\"]+)\\\"(?:,\\\"chainLength\\\":(\\d+))?.*}");
-
   /// Next Move Message (v2) — includes chainLength in the board section.
   public static final String NEXT_MOVE_JSON_FORMAT =
       "{" + "\"version\":2," + "\"message\":\"nextMove\"," + "\"state\":%s" + "}";
-
-  public static final Pattern NEXT_MOVE_JSON_PATTERN =
-      Pattern.compile(
-          "\\{\\\"version\\\":(\\d+),\\\"message\\\":\\\"([^\\\"]+)\\\","
-              + "\\\"state\\\":\\{\\\"playerMarkers\\\":\\[(.*)\\],\\\"currentPlayerIndex\\\":(\\d+),"
-              + "\\\"board\\\":\\{\\\"dimension\\\":(\\d+)(?:,\\\"chainLength\\\":(\\d+))?"
-              + ",\\\"content\\\":\\[(.*)\\]\\}.*\\}}");
 
   /**
    * Parses a JSON string representing a "next move" message and returns a {@link GameState} object.
@@ -64,23 +50,41 @@ public class TcpProtocol {
    *     Optional#empty()} if the input string does not match the expected format
    */
   public static Optional<GameState> fromNextMoveState(String serverMessage) {
-    Matcher matcher = TcpProtocol.NEXT_MOVE_JSON_PATTERN.matcher(serverMessage);
-    GameState state = null;
-    if (matcher.matches()) {
-      String[] playerMarkers = matcher.group(3).replace("\"", "").split(",");
-      int currentPlayerIndex = Integer.parseInt(matcher.group(4));
-      int dimension = Integer.parseInt(matcher.group(5));
-      int chainLength = matcher.group(6) != null ? Integer.parseInt(matcher.group(6)) : dimension;
+    try {
+      Map<?, ?> message = object(JsonReader.read(serverMessage));
+      if (!"nextMove".equals(message.get("message"))) {
+        return Optional.empty();
+      }
+      Map<?, ?> state = object(message.get("state"));
+      List<String> playerMarkers = new ArrayList<>();
+      for (Object marker : list(state.get("playerMarkers"))) {
+        playerMarkers.add(string(marker));
+      }
+      int currentPlayerIndex = whole(state.get("currentPlayerIndex"));
+      Map<?, ?> boardJson = object(state.get("board"));
+      int dimension = whole(boardJson.get("dimension"));
+      int chainLength =
+          boardJson.get("chainLength") == null ? dimension : whole(boardJson.get("chainLength"));
+      List<?> content = list(boardJson.get("content"));
+      if (playerMarkers.isEmpty()
+          || currentPlayerIndex < 0
+          || currentPlayerIndex >= playerMarkers.size()
+          || dimension < 1
+          || dimension > MAX_DIMENSION
+          || content.size() != dimension * dimension) {
+        return Optional.empty();
+      }
       var board = GameBoard.withDimension(dimension, chainLength);
-      String[] rawContent = matcher.group(7).split(",");
-      for (int i = 0; i < rawContent.length; i++) {
-        if (rawContent[i] != null && !rawContent[i].equals("null")) {
-          board = board.withMove(rawContent[i].replace("\"", ""), i);
+      for (int i = 0; i < content.size(); i++) {
+        if (content.get(i) != null) {
+          board = board.withMove(string(content.get(i)), i);
         }
       }
-      state = new GameState(board, List.of(playerMarkers), currentPlayerIndex);
+      return Optional.of(new GameState(board, List.copyOf(playerMarkers), currentPlayerIndex));
+    } catch (IllegalArgumentException | ClassCastException | InvalidMoveException e) {
+      // Not JSON, not this message's shape, or a board no game can reach
+      return Optional.empty();
     }
-    return Optional.ofNullable(state);
   }
 
   /**
@@ -92,11 +96,66 @@ public class TcpProtocol {
    *     input string does not match the expected format
    */
   public static Optional<String> fromGameStartedState(String serverMessage) {
-    Matcher matcher = TcpProtocol.GAME_STARTED_JSON_PATTERN.matcher(serverMessage);
-    String playerMarker = null;
-    if (matcher.matches()) {
-      playerMarker = matcher.group(3);
+    try {
+      Map<?, ?> message = object(JsonReader.read(serverMessage));
+      if (!"start".equals(message.get("message"))) {
+        return Optional.empty();
+      }
+      return Optional.of(string(message.get("assignedPlayerMarker")));
+    } catch (IllegalArgumentException | ClassCastException e) {
+      return Optional.empty();
     }
-    return Optional.ofNullable(playerMarker);
+  }
+
+  /**
+   * The "game started" message assigning a player its marker, which may be any text.
+   *
+   * @param playerMarker the marker the player plays as
+   * @return the message
+   */
+  public static String startMessage(String playerMarker) {
+    String quoted = JsonSerializable.quote(playerMarker);
+    return String.format(GAME_STARTED_JSON_FORMAT, quoted.substring(1, quoted.length() - 1));
+  }
+
+  /**
+   * The "next move" message carrying a state to the player who moves next.
+   *
+   * @param state the state
+   * @return the message
+   */
+  public static String nextMoveMessage(GameState state) {
+    return String.format(NEXT_MOVE_JSON_FORMAT, state.asJsonString());
+  }
+
+  /** The largest board a message may describe, so a peer can't ask for a huge one. */
+  static final int MAX_DIMENSION = 64;
+
+  private static Map<?, ?> object(Object value) {
+    if (value instanceof Map<?, ?> map) {
+      return map;
+    }
+    throw new IllegalArgumentException("an object expected");
+  }
+
+  private static List<?> list(Object value) {
+    if (value instanceof List<?> list) {
+      return list;
+    }
+    throw new IllegalArgumentException("an array expected");
+  }
+
+  private static String string(Object value) {
+    if (value instanceof String string) {
+      return string;
+    }
+    throw new IllegalArgumentException("a string expected");
+  }
+
+  private static int whole(Object value) {
+    if (value instanceof Long number && number == number.intValue()) {
+      return number.intValue();
+    }
+    throw new IllegalArgumentException("a whole number expected");
   }
 }

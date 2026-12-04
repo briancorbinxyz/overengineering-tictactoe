@@ -66,8 +66,7 @@ public class TcpTransportServer implements TransportServer {
         configuration.playerMarker());
     try {
       handler.init();
-      handler.sendMessage(
-          String.format(TcpProtocol.GAME_STARTED_JSON_FORMAT, configuration.playerMarker()));
+      handler.sendMessage(TcpProtocol.startMessage(configuration.playerMarker()));
     } catch (IOException e) {
       log.log(
           Level.WARNING,
@@ -90,7 +89,7 @@ public class TcpTransportServer implements TransportServer {
   @Override
   public void send(GameState state) {
     try {
-      var nextMoveMsg = String.format(TcpProtocol.NEXT_MOVE_JSON_FORMAT, state.asJsonString());
+      var nextMoveMsg = TcpProtocol.nextMoveMessage(state);
       log.log(Level.DEBUG, "Sending message to client: {0}", nextMoveMsg);
       handler.sendMessage(nextMoveMsg);
     } catch (IOException e) {

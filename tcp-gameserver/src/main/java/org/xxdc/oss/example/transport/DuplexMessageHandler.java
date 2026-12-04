@@ -11,6 +11,9 @@ import java.io.ObjectOutputStream;
  */
 public class DuplexMessageHandler implements MessageHandler {
 
+  /** The longest frame received: the protocol's messages and key exchange need far less. */
+  public static final int MAX_FRAME_BYTES = 1 << 20;
+
   private final ObjectOutputStream out;
 
   private final ObjectInputStream in;
@@ -78,6 +81,10 @@ public class DuplexMessageHandler implements MessageHandler {
 
   void sendBytes(byte[] bytes) throws IOException {
     checkInitialized();
+    if (bytes.length > MAX_FRAME_BYTES) {
+      throw new IOException(
+          "frame of " + bytes.length + " bytes is over the limit of " + MAX_FRAME_BYTES);
+    }
     out.writeInt(bytes.length);
     out.write(bytes);
     out.flush();
@@ -86,6 +93,10 @@ public class DuplexMessageHandler implements MessageHandler {
   byte[] receiveBytes() throws IOException {
     checkInitialized();
     int sz = in.readInt();
+    // The length comes from the peer: refuse one no message needs rather than allocate it
+    if (sz < 0 || sz > MAX_FRAME_BYTES) {
+      throw new IOException("frame length " + sz + " is out of range 0.." + MAX_FRAME_BYTES);
+    }
     byte[] data = new byte[sz];
     in.readFully(data);
     return data;

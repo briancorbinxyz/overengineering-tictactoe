@@ -1,0 +1,3 @@
+key=id.kyber-params-encode
+domain=1a353bb235f0523b
+shape=elements(3:46a61c0b)

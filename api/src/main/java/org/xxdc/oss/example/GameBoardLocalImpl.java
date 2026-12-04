@@ -237,7 +237,7 @@ public record GameBoardLocalImpl(int dimension, int chainLength, String[] conten
     json.append("\"content\":")
         .append(
             Arrays.stream(content())
-                .map(m -> m == null ? "null" : "\"" + m + "\"")
+                .map(m -> m == null ? "null" : JsonSerializable.quote(m))
                 .collect(Collectors.joining(",", "[", "]")));
     json.append("}");
     return json.toString();
