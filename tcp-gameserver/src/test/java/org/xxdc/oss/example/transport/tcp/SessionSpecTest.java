@@ -46,7 +46,13 @@ public class SessionSpecTest {
   static final class Client implements Session, MessageHandler {
     private final LinkedBlockingQueue<Optional<String>> inbox = new LinkedBlockingQueue<>();
     private final Thread thread;
-    private volatile boolean waiting;
+
+    /**
+     * How many messages the client had taken when it began waiting for the next; -1 while not
+     * waiting.
+     */
+    private volatile int waitingAfter = -1;
+
     private volatile int received;
     private volatile int moves;
     private volatile Throwable stopped;
@@ -78,10 +84,10 @@ public class SessionSpecTest {
 
     @Override
     public String receiveMessage() throws java.io.IOException {
-      waiting = true;
+      waitingAfter = received;
       try {
         Optional<String> message = inbox.take();
-        waiting = false;
+        waitingAfter = -1;
         received++;
         return message.orElse(null);
       } catch (InterruptedException e) {
@@ -101,7 +107,8 @@ public class SessionSpecTest {
     /** Waits until the client has taken every message sent and waits again, or has stopped. */
     private void settle(int taken) {
       long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
-      while (!(finished || (waiting && received >= taken))) {
+      // One read of waitingAfter, so the client can't be seen half way from one wait to the next
+      while (!(finished || waitingAfter >= taken)) {
         if (System.nanoTime() > until) {
           throw new AssertionError("the client neither waited nor stopped");
         }
@@ -181,6 +188,10 @@ public class SessionSpecTest {
             .when(Client::live)
             .hangUp()
             .when(Client::live);
-    forAll(steps).id("session-spec").follows(session());
+    forAll(steps)
+        // A hang-up before the start message threw NullPointerException
+        .example(SessionStep.hangUp())
+        .id("session-spec")
+        .follows(session());
   }
 }
