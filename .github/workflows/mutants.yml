@@ -54,7 +54,8 @@ jobs:
           - module: api
             threshold: 73
           - module: kem-provider-example
-            threshold: 88
+            # 98.6% once its misses were caught (#67); left room for socket timing
+            threshold: 95
           - module: native
             threshold: 87
           - module: tcp-gameserver
