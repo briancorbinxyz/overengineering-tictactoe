@@ -1,0 +1,3 @@
+key=id.native-any-cell
+domain=3fd6a702b13f428b
+shape=domain(source),oneOf(7*integers[-2147483648,2147483647],elements(6:c7a26c4d))

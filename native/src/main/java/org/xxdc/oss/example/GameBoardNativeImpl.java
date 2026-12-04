@@ -80,6 +80,16 @@ public class GameBoardNativeImpl implements GameBoard {
   }
 
   @Override
+  public int chainLength() {
+    return board.chainLength();
+  }
+
+  @Override
+  public boolean hasWinnableChain() {
+    return board.hasWinnableChain();
+  }
+
+  @Override
   public String asJsonString() {
     return board.asJsonString();
   }
