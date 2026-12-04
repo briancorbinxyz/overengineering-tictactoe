@@ -5,22 +5,38 @@ import java.io.InputStream;
 import java.io.Serializable;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
+import java.util.Objects;
 import java.util.Scanner;
 
 /**
  * Represents a human player in the game. The human player interacts with the game by providing
  * their next move through the console.
  */
-public record HumanPlayer() implements Player, Serializable {
+public final class HumanPlayer implements Player, Serializable {
 
   private static final Logger log = System.getLogger(HumanPlayer.class.getName());
 
   private static final long serialVersionUID = 1L;
 
+  /** Where the moves are read from; chosen on the first move when not given. */
+  private transient Input input;
+
+  /** A player reading from the console, or from standard input when there is none. */
+  public HumanPlayer() {}
+
+  /**
+   * A player reading its moves from the given input, one line each.
+   *
+   * @param input where the moves are read from
+   */
+  public HumanPlayer(Input input) {
+    this.input = Objects.requireNonNull(input);
+  }
+
   @Override
   public int nextMove(GameState state) {
     int move;
-    var io = System.console() != null ? new ConsoleInput() : new ScannerInput();
+    var io = input();
     do {
       log.log(
           Level.INFO,
@@ -39,20 +55,30 @@ public record HumanPlayer() implements Player, Serializable {
     return move;
   }
 
-  /** Represents an input source that can be used to read a line of text. */
-  public static sealed interface Input {
+  private Input input() {
+    if (input == null) {
+      input = System.console() != null ? new ConsoleInput() : new ScannerInput(System.in);
+    }
+    return input;
+  }
+
+  @Override
+  public String toString() {
+    return "HumanPlayer";
+  }
+
+  /** Where a human player's moves come from, a line at a time. */
+  @FunctionalInterface
+  public interface Input {
     /**
-     * Reads a line of text from the input source.
+     * Reads the next line.
      *
-     * @return the line of text read from the input source.
+     * @return the line, without its line ending
+     * @throws java.util.NoSuchElementException when there are no more lines
      */
     String readLine();
   }
 
-  /**
-   * An implementation of the {@link Input} interface that reads a line of text from the system
-   * console.
-   */
   static final class ConsoleInput implements Input {
     @Override
     public String readLine() {
@@ -61,25 +87,22 @@ public record HumanPlayer() implements Player, Serializable {
   }
 
   /**
-   * An implementation of the {@link Input} interface that reads a line of text from the system
-   * input stream, using a {@link Scanner} that closes the underlying input stream when the JVM
-   * thread exits. This is useful for ensuring that the input stream is properly closed, even if an
-   * exception is thrown or the method is interrupted.
+   * Reads lines from a stream through one {@link Scanner} for the input's life: a Scanner reads
+   * ahead, so a new one per line would lose the lines already read.
    */
   static final class ScannerInput implements Input {
+    private final Scanner scanner;
+
+    ScannerInput(InputStream in) {
+      this.scanner = new Scanner(new CloseOnExitInputStream(in));
+    }
+
     @Override
     public String readLine() {
-      try (Scanner scanner = new Scanner(new CloseOnExitInputStream(System.in))) {
-        return scanner.nextLine();
-      }
+      return scanner.nextLine();
     }
   }
 
-  /**
-   * An {@link InputStream} implementation that closes the underlying input stream when the JVM
-   * thread exits. This is useful for ensuring that the input stream is properly closed, even if an
-   * exception is thrown or the method is interrupted.
-   */
   static class CloseOnExitInputStream extends InputStream {
 
     private final InputStream in;

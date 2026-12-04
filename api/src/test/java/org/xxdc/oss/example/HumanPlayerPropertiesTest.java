@@ -12,7 +12,9 @@ import static org.testng.Assert.assertEquals;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.List;
 import org.testng.annotations.Test;
 
 /**
@@ -33,6 +35,8 @@ public class HumanPlayerPropertiesTest {
                         elements("0", "1", "4")))
                 .ofSize(atMost(6)),
             elements(STATE.board().availableMoves()))
+        // Lost every line after the first: a new Scanner per line read ahead and dropped them
+        .example(List.of(""), 2)
         .tries(200)
         .id("human-first-legal-line")
         .check(
@@ -63,5 +67,27 @@ public class HumanPlayerPropertiesTest {
     } catch (NumberFormatException e) {
       return -1;
     }
+  }
+
+  /** The same through the player's own input, as a test or another front end gives it. */
+  @Test
+  public void aScriptedInputPlaysTheSame() {
+    forAll(
+            lists(integers().atLeast(-3).atMost(12).map(String::valueOf)).ofSize(atMost(6)),
+            elements(STATE.board().availableMoves()))
+        .tries(100)
+        .id("human-scripted-input")
+        .check(
+            (noise, legal) -> {
+              var lines = new ArrayDeque<>(noise);
+              lines.add(String.valueOf(legal));
+              int expected =
+                  lines.stream()
+                      .map(HumanPlayerPropertiesTest::cell)
+                      .filter(STATE.board()::isValidMove)
+                      .findFirst()
+                      .orElseThrow();
+              assertEquals(new HumanPlayer(lines::remove).nextMove(STATE), expected);
+            });
   }
 }
