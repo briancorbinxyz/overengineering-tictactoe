@@ -38,6 +38,8 @@ public class GamePersistencePropertiesTest {
   @Test
   public void aSavedGameLoadsBackAfterEveryMove() {
     forAll(BOTS, BOTS)
+        // Failed for any pair before the strategies were serializable
+        .example(STRATEGIES.get(0), STRATEGIES.get(0))
         .exhaustively()
         .id("save-load-every-move")
         .check(
