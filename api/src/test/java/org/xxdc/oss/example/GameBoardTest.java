@@ -86,7 +86,7 @@ public class GameBoardTest {
     assertFalse(gameBoard.hasPlayer("O", 8));
   }
 
-  // --- Configurable chain length tests (T008, T010, T011, T012, T017) ---
+  // --- Configurable chain length tests ---
 
   // Default chainLength equals dimension
   @Test
@@ -243,7 +243,7 @@ public class GameBoardTest {
     assertEquals(boardAfterMove.chainLength(), 3);
   }
 
-  // chainLength preserved after multiple withMove calls (FR-010 immutability)
+  // chainLength preserved after multiple withMove calls (boards are immutable)
   @Test
   public void testChainLengthPreservedAfterMultipleMoves() {
     var board = GameBoard.withDimension(5, 3);
