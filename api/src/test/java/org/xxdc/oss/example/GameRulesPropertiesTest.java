@@ -12,6 +12,7 @@ import static io.proptastic.Proptastic.target;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertNotEquals;
+import static org.testng.Assert.assertThrows;
 import static org.testng.Assert.assertTrue;
 
 import io.proptastic.Domain;
@@ -60,6 +61,35 @@ public class GameRulesPropertiesTest {
               boolean empty = cell >= 0 && cell < 9 && state.board().content()[cell] == null;
               assertEquals(state.board().isValidMove(cell), empty);
               assertEquals(state.board().availableMoves().contains(cell), empty);
+              for (String player : Boards.PLAYERS) {
+                boolean holds =
+                    cell >= 0 && cell < 9 && player.equals(state.board().content()[cell]);
+                assertEquals(state.board().hasPlayer(player, cell), holds, "hasPlayer " + player);
+              }
+              if (!empty) {
+                assertThrows(InvalidMoveException.class, () -> state.board().withMove("X", cell));
+              }
+            });
+  }
+
+  /**
+   * The last player is whoever made the last move; a state with no last move recorded (the empty
+   * board, or a board rebuilt from its cells) has none.
+   */
+  @Test
+  public void theLastPlayerIsWhoeverMovedLast() {
+    forAll(REACHABLE)
+        .exhaustively()
+        .id("last-player-3x3")
+        .check(
+            state -> {
+              if (state.lastMove() < 0) {
+                assertThrows(GameServiceException.class, state::lastPlayer);
+              } else {
+                assertEquals(state.lastPlayer(), state.board().content()[state.lastMove()]);
+              }
+              GameState rebuilt = Boards.state(Boards.cells(state.board()));
+              assertThrows(GameServiceException.class, rebuilt::lastPlayer);
             });
   }
 
