@@ -8,6 +8,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.NoSuchProviderException;
 import java.security.SecureRandom;
 import java.security.spec.InvalidParameterSpecException;
+import javax.crypto.AEADBadTagException;
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
 import javax.crypto.DecapsulateException;
@@ -21,6 +22,9 @@ import javax.crypto.spec.HKDFParameterSpec;
 public abstract class SecureDuplexMessageHandler implements MessageHandler {
 
   private static final Logger log = System.getLogger(SecureDuplexMessageHandler.class.getName());
+
+  private static final int IV_BYTES = 12;
+  private static final int TAG_BYTES = 16;
 
   protected final DuplexMessageHandler handler;
 
@@ -120,6 +124,10 @@ public abstract class SecureDuplexMessageHandler implements MessageHandler {
     checkInitialized();
     try {
       var ivAndCiphertext = handler.receiveBytes();
+      if (ivAndCiphertext.length < IV_BYTES + TAG_BYTES) {
+        throw new IOException(
+            "message of " + ivAndCiphertext.length + " bytes is too short to be authentic");
+      }
       var iv = new byte[12];
       System.arraycopy(ivAndCiphertext, 0, iv, 0, iv.length);
       var ivParameterSpec = new GCMParameterSpec(128, iv);
@@ -134,6 +142,9 @@ public abstract class SecureDuplexMessageHandler implements MessageHandler {
       cipher.init(Cipher.DECRYPT_MODE, aes, ivParameterSpec);
       var decryptedText = cipher.doFinal(ciphertext);
       return new String(decryptedText);
+    } catch (AEADBadTagException e) {
+      // The peer's message was damaged or forged: a transport error, not a configuration one
+      throw new IOException("message failed authentication", e);
     } catch (NoSuchAlgorithmException
         | NoSuchProviderException
         | NoSuchPaddingException

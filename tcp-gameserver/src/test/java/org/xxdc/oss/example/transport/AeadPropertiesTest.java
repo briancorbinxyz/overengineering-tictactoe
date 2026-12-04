@@ -125,6 +125,8 @@ public class AeadPropertiesTest {
   @Test
   public void aDamagedFrameIsRefused() {
     forAll(strings(), integers().atLeast(0))
+        // Refused, but as a bad security configuration (IllegalArgumentException)
+        .example("", 0)
         .tries(300)
         .id("aead-damaged-frame")
         .check(
@@ -140,6 +142,8 @@ public class AeadPropertiesTest {
   @Test
   public void anyFrameNotSentIsRefused() {
     forAll(bytes())
+        // An empty frame was read past its end
+        .example(new byte[0])
         .tries(300)
         .id("aead-any-frame")
         .check(
