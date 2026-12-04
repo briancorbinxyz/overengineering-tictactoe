@@ -46,11 +46,11 @@ class TicTacToeGameBoard implements GameBoard {
 
   private final Cleaner cleaner;
 
-  private static class CleanupTask implements Runnable {
+  static class CleanupTask implements Runnable {
     private final MemorySegment board;
     private final MethodHandle freeGameBoard;
 
-    public CleanupTask(MemorySegment board, MethodHandle freeGameBoard) {
+    CleanupTask(MemorySegment board, MethodHandle freeGameBoard) {
       this.board = board;
       this.freeGameBoard = freeGameBoard;
     }
@@ -84,6 +84,18 @@ class TicTacToeGameBoard implements GameBoard {
    */
   public TicTacToeGameBoard(
       int dimension, int chainLength, SymbolLookup libTicTacToe, Cleaner cleaner) {
+    // Refused as the local board refuses them, before Rust sees them: it takes the sizes as
+    // unsigned, divides by the dimension, and allocates dimension² cells
+    if (chainLength < 2) {
+      throw new IllegalArgumentException("Chain length must be at least 2, got: " + chainLength);
+    }
+    if (chainLength > dimension) {
+      throw new IllegalArgumentException(
+          "Chain length must not exceed dimension, got chainLength="
+              + chainLength
+              + " for dimension="
+              + dimension);
+    }
     this.libTicTacToe = libTicTacToe;
     this.boardChainLength = chainLength;
     this.playerMarkerToId = new HashMap<>();
