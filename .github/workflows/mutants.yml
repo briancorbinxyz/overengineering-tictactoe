@@ -1,0 +1,91 @@
+# Mutation testing with mutastic (https://mutastic.io), and the property tests' longer search.
+#
+# On a pull request, each module's mutants on the lines it changed run, and the job fails on a
+# mutant no test catches that isn't in .mutastic/baseline.yaml (taken from main). Every night,
+# each module runs in full and must reach its score; a threshold only ever goes up. The same
+# night, the property tests run under proptastic's nightly profile, ten times their tries.
+
+name: Mutants
+
+on:
+  pull_request:
+    branches: [ "main" ]
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+env:
+  ORG_GRADLE_PROJECT_skipSigning: 'true'
+  # The release whose scores and baseline the thresholds below were measured with
+  MUTASTIC_NATIVE_VERSION: '1.5.0'
+
+jobs:
+  changed-lines:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [ api, app, kem-provider-example, native, tcp-gameserver ]
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        # --since needs the base branch, and the history back to where this one left it
+        fetch-depth: 0
+    - uses: ./.github/actions/setup
+    - name: Mutants on the changed lines
+      run: >
+        mutastic run :${{ matrix.module }} --since=origin/${{ github.base_ref }} --fail-on-new
+        -- -x installGitHook
+
+  nightly:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each module's score at the baseline (4 Dec 2026), rounded down. Raise, never lower.
+        # :app isn't held to one: most of its mutants are in demos left out of coverage too.
+        include:
+          - module: api
+            threshold: 73
+          - module: kem-provider-example
+            threshold: 88
+          - module: native
+            threshold: 87
+          - module: tcp-gameserver
+            threshold: 69
+    steps:
+    - uses: actions/checkout@v4
+    - uses: ./.github/actions/setup
+    - name: Every mutant
+      run: mutastic run :${{ matrix.module }} --threshold=${{ matrix.threshold }} -- -x installGitHook
+    - uses: actions/upload-artifact@v4
+      if: ${{ !cancelled() }}
+      with:
+        name: mutastic-${{ matrix.module }}
+        path: ${{ matrix.module }}/build/mutastic/
+
+  properties:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v4
+    - uses: ./.github/actions/setup
+    - name: Property tests, searching longer
+      run: ./gradlew test -x installGitHook
+      env:
+        PROPTASTIC_PROFILE: nightly
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: proptastic
+        path: |
+          */build/proptastic/
+          */.proptastic/corpus/

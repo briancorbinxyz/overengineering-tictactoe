@@ -191,6 +191,10 @@ public class SessionSpecTest {
     forAll(steps)
         // A hang-up before the start message threw NullPointerException
         .example(SessionStep.hangUp())
+        // Every action comes up in every run, however few tries a profile gives (pr: 10)
+        .example(SessionStep.start(), SessionStep.nextMove(), SessionStep.exit())
+        .example(SessionStep.start(), SessionStep.garbage())
+        .example(SessionStep.start(), SessionStep.hangUp())
         .id("session-spec")
         .follows(session());
   }

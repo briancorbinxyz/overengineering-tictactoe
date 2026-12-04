@@ -60,4 +60,29 @@ public class CommentaryPersonaPropertiesTest {
               assertTrue(comment.contains(point.playerMarker()), comment);
             });
   }
+
+  /** The kinds of turning point, each made from a player, a state and a move number. */
+  private static final List<Make> KINDS =
+      List.of(GameWon::new, CenterSquareControl::new, ImmediateLossPrevention::new);
+
+  /**
+   * Every persona, every kind of turning point, every move number of a 3×3 game and the teens: all
+   * of them, whatever the number of tries a profile gives.
+   */
+  @Test
+  public void everyPersonaCommentsOnEveryKind() {
+    GameState state = Boards.state("XO_X_____");
+    forAll(
+            elements(PERSONAS).writtenAs(p -> "new " + p.getClass().getSimpleName() + "()"),
+            elements(0, 1, 2),
+            integers().atLeast(1).atMost(13))
+        .exhaustively()
+        .id("personas-every-kind")
+        .check(
+            (persona, kind, move) -> {
+              String comment = persona.comment(KINDS.get(kind).of("O", state, move));
+              assertFalse(comment.isBlank());
+              assertTrue(comment.contains("O"), comment);
+            });
+  }
 }

@@ -1,0 +1,1220 @@
+# The mutants this project missed when its baseline was taken, written by `mutastic baseline`.
+# Commit it. A miss that isn't here is new: the gate holds only new misses. As tests
+# catch these, `mutastic baseline --prune` drops them; it never takes in new misses.
+operators: defaults
+baseline:
+  - id: m328fcadb
+    at: 'org.xxdc.oss.example.Game#checkWon, line 263'
+    change: '`state.lastPlayerHasChain()` is always true'
+  - id: m5cfbc43f
+    at: 'org.xxdc.oss.example.Game#checkWon, line 263'
+    change: 'returns `Optional.empty()` instead'
+  - id: mc03dbbe5
+    at: 'org.xxdc.oss.example.Game#checkWon, line 263'
+    change: '`state.lastMove() > -1` is always false'
+  - id: me1b68b08
+    at: 'org.xxdc.oss.example.Game#checkWon, line 263'
+    change: '`state.lastPlayerHasChain()` is always false'
+  - id: m7081722b
+    at: 'org.xxdc.oss.example.Game#close, line 231'
+    change: 'the call to `close()` is removed'
+  - id: m56076784
+    at: 'org.xxdc.oss.example.Game#from, line 140'
+    change: 'returns `null` instead'
+  - id: m238d1f21
+    at: 'org.xxdc.oss.example.Game#gameContext, line 255'
+    change: '`gameContext.isBound()` is always true'
+  - id: m4ea99505
+    at: 'org.xxdc.oss.example.Game#gameFile, line 273'
+    change: 'returns `null` instead'
+  - id: m5a60bfa1
+    at: 'org.xxdc.oss.example.Game#gameFileDirectory, line 269'
+    change: 'returns `null` instead'
+  - id: m0926ec91
+    at: 'org.xxdc.oss.example.Game#lambda$playWithAction$0, line 191'
+    change: 'the condition is always true'
+  - id: m14b5cea6
+    at: 'org.xxdc.oss.example.Game#lambda$playWithAction$0, line 188'
+    change: '`+` becomes `-`'
+  - id: m3b739638
+    at: 'org.xxdc.oss.example.Game#lambda$playWithAction$0, line 205'
+    change: 'the call to `close()` is removed'
+  - id: m5de7e701
+    at: 'org.xxdc.oss.example.Game#lambda$playWithAction$0, line 195'
+    change: 'the assignment to `currentPlayer` is removed, so it keeps its earlier value'
+  - id: m8286dc26
+    at: 'org.xxdc.oss.example.Game#lambda$playWithAction$0, line 196'
+    change: '`postMoveAction != null` is always false'
+  - id: m91c26a81
+    at: 'org.xxdc.oss.example.Game#lambda$playWithAction$0, line 201'
+    change: 'the call to `ifPresentOrElse()` is removed'
+  - id: mb94cafbd
+    at: 'org.xxdc.oss.example.Game#lambda$playWithAction$0, line 191'
+    change: 'the condition is always false'
+  - id: mbbd448b5
+    at: 'org.xxdc.oss.example.Game#lambda$playWithAction$0, line 204'
+    change: 'the call to `renderBoard()` is removed'
+  - id: mbdfcc174
+    at: 'org.xxdc.oss.example.Game#lambda$playWithAction$0, line 191'
+    change: '`persistenceEnabled` is always false'
+  - id: mc7260e00
+    at: 'org.xxdc.oss.example.Game#lambda$playWithAction$0, line 183'
+    change: 'the call to `render()` is removed'
+  - id: mcf5e95dc
+    at: 'org.xxdc.oss.example.Game#lambda$playWithAction$0, line 194'
+    change: 'the assignment to `winningPlayer` is removed, so it keeps its earlier value'
+  - id: md41da100
+    at: 'org.xxdc.oss.example.Game#lambda$playWithAction$0, line 186'
+    change: 'the call to `renderBoard()` is removed'
+  - id: md75888aa
+    at: 'org.xxdc.oss.example.Game#lambda$playWithAction$0, line 197'
+    change: 'the call to `accept()` is removed'
+  - id: mdab372d4
+    at: 'org.xxdc.oss.example.Game#lambda$playWithAction$0, line 192'
+    change: 'the call to `saveTo()` is removed'
+  - id: m48cd1be8
+    at: 'org.xxdc.oss.example.Game#newGameContext, line 214'
+    change: '`contextCustomizer != null` is always false'
+  - id: me0213877
+    at: 'org.xxdc.oss.example.Game#newGameContext, line 215'
+    change: 'the call to `accept()` is removed'
+  - id: mcc7df88b
+    at: 'org.xxdc.oss.example.Game#ofBots, line 148'
+    change: 'returns `null` instead'
+  - id: mf6a1a367
+    at: 'org.xxdc.oss.example.GameBoard#availableMoves, line 36'
+    change: '`<` becomes `<=`'
+  - id: m320d65d8
+    at: 'org.xxdc.oss.example.GameBoard#chainLength, line 103'
+    change: 'returns `0` instead'
+  - id: m32193c2c
+    at: 'org.xxdc.oss.example.GameBoard#hasWinnableChain, line 114'
+    change: 'returns `false` instead'
+  - id: m051173aa
+    at: 'org.xxdc.oss.example.GameBoard#withDimension, line 157'
+    change: '`chainLength < 2` is always false'
+  - id: m0a9d9d1e
+    at: 'org.xxdc.oss.example.GameBoard#withDimension, line 170'
+    change: '`useNative.get()` is always false'
+  - id: m2e9ab94d
+    at: 'org.xxdc.oss.example.GameBoard#withDimension, line 170'
+    change: '`useNative.get()` is always true'
+  - id: m96ef8170
+    at: 'org.xxdc.oss.example.GameBoard#withDimension, line 197'
+    change: 'the call to `set()` is removed'
+  - id: mde283671
+    at: 'org.xxdc.oss.example.GameBoard#withDimension, line 160'
+    change: '`chainLength > dimension` is always false'
+  - id: m3ae9058c
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#clone, line 247'
+    change: 'returns `null` instead'
+  - id: m6b4f5d30
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasChainInColumns, line 97'
+    change: '`<` becomes `<=`'
+  - id: m0baa32ab
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasChainInDiagonals, line 107'
+    change: '`-` becomes `+`'
+  - id: m4fcc2d7f
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasChainInDiagonals, line 118'
+    change: '`-` becomes `+`'
+  - id: mcc08aa00
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasChainInDiagonals, line 116'
+    change: '`-` becomes `+`'
+  - id: me3afdcee
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasChainInDiagonals, line 108'
+    change: '`-` becomes `+`'
+  - id: m21736a88
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasChainInLine, line 135'
+    change: '`index < content.length` is always true'
+  - id: m69169ffa
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasChainInLine, line 135'
+    change: '`<` becomes `<=`'
+  - id: mfa09cb8a
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasChainInLine, line 135'
+    change: '`index >= 0` is always true'
+  - id: m91440090
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasChainInRows, line 88'
+    change: '`<` becomes `<=`'
+  - id: m045f5104
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasWinnableInColumns, line 160'
+    change: '`<` becomes `<=`'
+  - id: m03803930
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasWinnableInDiagonals, line 177'
+    change: 'min changed to max'
+  - id: m472cb260
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasWinnableInDiagonals, line 170'
+    change: '`-` becomes `+`'
+  - id: m8f4e159b
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasWinnableInDiagonals, line 171'
+    change: '`*` becomes `/`'
+  - id: m961a3fe4
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasWinnableInDiagonals, line 169'
+    change: '`-` becomes `+`'
+  - id: m9d6ed99f
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasWinnableInDiagonals, line 175'
+    change: '`-` becomes `+`'
+  - id: mbb0c1c91
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasWinnableInDiagonals, line 168'
+    change: '`-` becomes `+`'
+  - id: md8f8d3b0
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasWinnableInDiagonals, line 177'
+    change: '`-` becomes `+`'
+  - id: mee8ce62e
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasWinnableInDiagonals, line 170'
+    change: 'max changed to min'
+  - id: m2c52ab7d
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#hasWinnableInRows, line 153'
+    change: '`<` becomes `<=`'
+  - id: m336413d7
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#isWindowWinnable, line 200'
+    change: '`>=` becomes `>`'
+  - id: m406f7a8a
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#isWindowWinnable, line 200'
+    change: 'returns `true` instead'
+  - id: m408a0d57
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#isWindowWinnable, line 200'
+    change: '`index >= 0` is always true'
+  - id: me017de13
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#isWindowWinnable, line 200'
+    change: '`index >= content.length` is always false'
+  - id: mf97cd918
+    at: 'org.xxdc.oss.example.GameBoardLocalImpl#isWindowWinnable, line 200'
+    change: '`||` becomes `&&`'
+  - id: m16f8a899
+    at: 'org.xxdc.oss.example.GamePersistence#loadFrom, line 54'
+    change: 'the call to `setObjectInputFilter()` is removed'
+  - id: m17875e1b
+    at: 'org.xxdc.oss.example.GamePersistence$GamePersistenceFilter#checkInput, line 78'
+    change: '`fi.serialClass() != null` is always true'
+  - id: mc252680e
+    at: 'org.xxdc.oss.example.GamePersistence$GamePersistenceFilter#checkInput, line 78'
+    change: '`fi.serialClass() != null` is always false'
+  - id: mcf9f602b
+    at: 'org.xxdc.oss.example.GamePersistence$GamePersistenceFilter#checkInput, line 77'
+    change: '`fi.references() > 1000` is always false'
+  - id: mdaa9c3e0
+    at: 'org.xxdc.oss.example.GamePersistence$GamePersistenceFilter#checkInput, line 77'
+    change: '`>` becomes `>=`'
+  - id: mfa45bf6b
+    at: 'org.xxdc.oss.example.GameState#isTerminal, line 96'
+    change: '`board.hasMovesAvailable()` is always true'
+  - id: m81347985
+    at: 'org.xxdc.oss.example.GameState#lastPlayer, line 153'
+    change: '`board.isEmpty()` is always false'
+  - id: m1e034d03
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 69'
+    change: 'the call to `append()` is removed'
+  - id: m457d5684
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 51'
+    change: 'the call to `append()` is removed'
+  - id: m45d379a2
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 53'
+    change: 'the call to `append()` is removed'
+  - id: m4b815b30
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 59'
+    change: 'the call to `append()` is removed'
+  - id: m4e8162fd
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 58'
+    change: 'the call to `append()` is removed'
+  - id: m5712a59d
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 33'
+    change: '`state.playerMarkers().isEmpty()` is always false'
+  - id: m5adbdc59
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 73'
+    change: 'the call to `append()` is removed'
+  - id: m5b25adbf
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 16'
+    change: '`state == null` is always false'
+  - id: m5fa6a9ec
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 63'
+    change: '`hasNext()` is always false'
+  - id: m67256908
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 64'
+    change: 'the call to `append()` is removed'
+  - id: m6abad6e9
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 41'
+    change: '`/` becomes `*`'
+  - id: m7705df08
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 37'
+    change: 'the call to `append()` is removed'
+  - id: m7890ab3b
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 17'
+    change: 'returns `""` instead'
+  - id: m957128be
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 40'
+    change: '`state.lastMove() >= 0` is always false'
+  - id: mb284cdc3
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 76'
+    change: 'the call to `append()` is removed'
+  - id: mc1881de1
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 29'
+    change: 'the call to `append()` is removed'
+  - id: md1574734
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 40'
+    change: '`>=` becomes `>`'
+  - id: mef3f1e5b
+    at: 'org.xxdc.oss.example.GameStateDescriptor#describe, line 62'
+    change: 'the call to `append()` is removed'
+  - id: m2b528fbd
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatFlatContent, line 139'
+    change: 'the call to `add()` is removed'
+  - id: m403b2047
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatFlatContent, line 138'
+    change: 'the assignment to `v` is removed, so it keeps its earlier value'
+  - id: m5ea3a05f
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatFlatContent, line 134'
+    change: '`content.length == 0` is always true'
+  - id: m5ff1f0db
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatFlatContent, line 134'
+    change: 'returns `""` instead'
+  - id: m65a06dba
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatFlatContent, line 141'
+    change: 'returns `""` instead'
+  - id: m67b3f712
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatFlatContent, line 138'
+    change: '`v.isEmpty()` is always true'
+  - id: m68ece031
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatFlatContent, line 134'
+    change: '`||` becomes `&&`'
+  - id: m7488a5ed
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatFlatContent, line 138'
+    change: '`v == null` is always true'
+  - id: m7f734725
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatFlatContent, line 134'
+    change: '`content.length == 0` is always false'
+  - id: m9e5663c6
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatFlatContent, line 136'
+    change: '`i < content.length` is always false'
+  - id: md3ff355b
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatFlatContent, line 134'
+    change: '`content == null` is always true'
+  - id: md64480ef
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatFlatContent, line 138'
+    change: '`v.isEmpty()` is always false'
+  - id: mf81af93c
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatFlatContent, line 134'
+    change: '`content == null` is always false'
+  - id: m08901a9c
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatMovesWithCoords, line 125'
+    change: '`<` becomes `<=`'
+  - id: m154dbd04
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatMovesWithCoords, line 122'
+    change: '`moves == null` is always false'
+  - id: m652b16e0
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatMovesWithCoords, line 122'
+    change: '`||` becomes `&&`'
+  - id: ma0d047d9
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatMovesWithCoords, line 122'
+    change: 'returns `""` instead'
+  - id: mb91bd78d
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatMovesWithCoords, line 122'
+    change: '`moves.isEmpty()` is always false'
+  - id: mdc2e58a7
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatMovesWithCoords, line 125'
+    change: '`m == null` is always false'
+  - id: mf0dad76b
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatMovesWithCoords, line 125'
+    change: '`m < 0` is always false'
+  - id: m02b97762
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatPlayers, line 82'
+    change: '`players.isEmpty()` is always false'
+  - id: m291876f8
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatPlayers, line 82'
+    change: '`players == null` is always false'
+  - id: m326e0ae5
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatPlayers, line 82'
+    change: '`||` becomes `&&`'
+  - id: m9dc807ec
+    at: 'org.xxdc.oss.example.GameStateDescriptor#formatPlayers, line 82'
+    change: 'returns `""` instead'
+  - id: m03826db6
+    at: 'org.xxdc.oss.example.GameStateDescriptor#padCell, line 117'
+    change: 'returns `""` instead'
+  - id: m4fa6d67e
+    at: 'org.xxdc.oss.example.GameStateDescriptor#padCell, line 116'
+    change: 'returns `""` instead'
+  - id: m56ad460c
+    at: 'org.xxdc.oss.example.GameStateDescriptor#padCell, line 116'
+    change: '`v.length() == 1` is always true'
+  - id: m5fdee51e
+    at: 'org.xxdc.oss.example.GameStateDescriptor#padCell, line 116'
+    change: '`v.length() == 1` is always false'
+  - id: m63d8622f
+    at: 'org.xxdc.oss.example.GameStateDescriptor#padCell, line 117'
+    change: '`v.length() == 2` is always false'
+  - id: md522ab7d
+    at: 'org.xxdc.oss.example.GameStateDescriptor#padCell, line 117'
+    change: '`v.length() == 2` is always true'
+  - id: mdbfbd3c3
+    at: 'org.xxdc.oss.example.GameStateDescriptor#padCell, line 118'
+    change: 'returns `""` instead'
+  - id: m152a7d02
+    at: 'org.xxdc.oss.example.GameStateDescriptor#renderGrid, line 105'
+    change: '`*` becomes `/`'
+  - id: m403e4613
+    at: 'org.xxdc.oss.example.GameStateDescriptor#renderGrid, line 106'
+    change: '`v == null` is always true'
+  - id: m74220003
+    at: 'org.xxdc.oss.example.GameStateDescriptor#renderGrid, line 100'
+    change: 'the call to `append()` is removed'
+  - id: m7a20b932
+    at: 'org.xxdc.oss.example.GameStateDescriptor#renderGrid, line 98'
+    change: 'the call to `append()` is removed'
+  - id: m7ead103b
+    at: 'org.xxdc.oss.example.GameStateDescriptor#renderGrid, line 111'
+    change: 'returns `""` instead'
+  - id: m7f685f1f
+    at: 'org.xxdc.oss.example.GameStateDescriptor#renderGrid, line 96'
+    change: 'the call to `append()` is removed'
+  - id: m810f58fc
+    at: 'org.xxdc.oss.example.GameStateDescriptor#renderGrid, line 97'
+    change: '`c < d` is always false'
+  - id: m8b551c97
+    at: 'org.xxdc.oss.example.GameStateDescriptor#renderGrid, line 107'
+    change: 'the call to `append()` is removed'
+  - id: mb5e759dd
+    at: 'org.xxdc.oss.example.GameStateDescriptor#renderGrid, line 102'
+    change: '`r < d` is always false'
+  - id: mcb918989
+    at: 'org.xxdc.oss.example.GameStateDescriptor#renderGrid, line 106'
+    change: '`v.isEmpty()` is always true'
+  - id: md3a02649
+    at: 'org.xxdc.oss.example.GameStateDescriptor#renderGrid, line 109'
+    change: 'the call to `append()` is removed'
+  - id: me38869dd
+    at: 'org.xxdc.oss.example.GameStateDescriptor#renderGrid, line 104'
+    change: '`c < d` is always false'
+  - id: mf8946b1f
+    at: 'org.xxdc.oss.example.GameStateDescriptor#renderGrid, line 97'
+    change: '`<` becomes `<=`'
+  - id: mfb8c0cb3
+    at: 'org.xxdc.oss.example.GameStateDescriptor#renderGrid, line 103'
+    change: 'the call to `append()` is removed'
+  - id: mfffd770d
+    at: 'org.xxdc.oss.example.GameStateDescriptor#renderGrid, line 106'
+    change: '`v.isEmpty()` is always false'
+  - id: m88d85c1f
+    at: 'org.xxdc.oss.example.HumanPlayer#input, line 60'
+    change: '`System.console() != null` is always false'
+  - id: m07d26cfa
+    at: 'org.xxdc.oss.example.HumanPlayer$CloseOnExitInputStream#read, line 126'
+    change: 'returns `0` instead'
+  - id: m2f43a96d
+    at: 'org.xxdc.oss.example.HumanPlayer$CloseOnExitInputStream#read, line 136'
+    change: 'returns `0` instead'
+  - id: m4b28dc5f
+    at: 'org.xxdc.oss.example.HumanPlayer$ConsoleInput#readLine, line 85'
+    change: 'returns `""` instead'
+  - id: m11835178
+    at: 'org.xxdc.oss.example.JsonSerializable#quote, line 24'
+    change: 'the call to `append()` is removed'
+  - id: m1745c699
+    at: 'org.xxdc.oss.example.JsonSerializable#quote, line 27'
+    change: '`<` becomes `<=`'
+  - id: m27066969
+    at: 'org.xxdc.oss.example.JsonSerializable#quote, line 21'
+    change: 'the call to `append()` is removed'
+  - id: m30a11275
+    at: 'org.xxdc.oss.example.JsonSerializable#quote, line 27'
+    change: '`c < '' ''` is always false'
+  - id: m4934dbb3
+    at: 'org.xxdc.oss.example.JsonSerializable#quote, line 28'
+    change: 'the call to `append()` is removed'
+  - id: m4fef52a3
+    at: 'org.xxdc.oss.example.JsonSerializable#quote, line 27'
+    change: '`c == ''\u2028''` is always false'
+  - id: m696a4fb9
+    at: 'org.xxdc.oss.example.JsonSerializable#quote, line 27'
+    change: '`c == ''\u2029''` is always false'
+  - id: m801dbc60
+    at: 'org.xxdc.oss.example.JsonSerializable#quote, line 23'
+    change: 'the call to `append()` is removed'
+  - id: m874ae28e
+    at: 'org.xxdc.oss.example.JsonSerializable#quote, line 22'
+    change: 'the call to `append()` is removed'
+  - id: ma5863d6b
+    at: 'org.xxdc.oss.example.JsonSerializable#quote, line 27'
+    change: '`c == ''\u0085''` is always false'
+  - id: me9b82831
+    at: 'org.xxdc.oss.example.JsonSerializable#quote, line 25'
+    change: 'the call to `append()` is removed'
+  - id: m0374ae47
+    at: 'org.xxdc.oss.example.PlayerNode$Remote#applyAsInt, line 139'
+    change: '`log.isLoggable(System$Logger$Level.DEBUG)` is always true'
+  - id: mb1bf8ec4
+    at: 'org.xxdc.oss.example.PlayerNode$Remote#applyAsInt, line 139'
+    change: '`log.isLoggable(System$Logger$Level.DEBUG)` is always false'
+  - id: m31555b1a
+    at: 'org.xxdc.oss.example.PlayerNodes#close, line 125'
+    change: 'the call to `forEach()` is removed'
+  - id: m8f37e379
+    at: 'org.xxdc.oss.example.PlayerNodes#lambda$close$0, line 129'
+    change: 'the call to `close()` is removed'
+  - id: ma47c6dc9
+    at: 'org.xxdc.oss.example.PlayerNodes#lambda$close$0, line 127'
+    change: 'the condition is always false'
+  - id: m82a88743
+    at: 'org.xxdc.oss.example.PlayerNodes#nextPlayerIndex, line 74'
+    change: '`+` becomes `-`'
+  - id: m982a5262
+    at: 'org.xxdc.oss.example.PlayerNodes#nextPlayerIndex, line 74'
+    change: '`<` becomes `<=`'
+  - id: mb09a50b9
+    at: 'org.xxdc.oss.example.PlayerNodes#nextPlayerIndex, line 74'
+    change: '`index + 1 < players.size()` is always false'
+  - id: me23db327
+    at: 'org.xxdc.oss.example.PlayerNodes#nextPlayerIndex, line 74'
+    change: '`index + 1 < players.size()` is always true'
+  - id: me2e940cb
+    at: 'org.xxdc.oss.example.PlayerNodes#nextPlayerIndex, line 74'
+    change: '`+` becomes `-`'
+  - id: me6cbdd0c
+    at: 'org.xxdc.oss.example.PlayerNodes#nextPlayerIndex, line 74'
+    change: 'returns `0` instead'
+  - id: m372e5f81
+    at: 'org.xxdc.oss.example.PlayerNodes#playerMarkers, line 95'
+    change: 'returns `""` instead'
+  - id: m7832c447
+    at: 'org.xxdc.oss.example.PlayerNodes#render, line 84'
+    change: '`hasNext()` is always false'
+  - id: m1bbdd049
+    at: 'org.xxdc.oss.example.PlayerNodes#tryAddPlayer, line 109'
+    change: '`players.containsKey(playerMarker)` is always false'
+  - id: m0a670604
+    at: 'org.xxdc.oss.example.PlayerPrinter#getPlayerIdentifier, line 31'
+    change: 'returns `""` instead'
+  - id: m4b1b1aea
+    at: 'org.xxdc.oss.example.PlayerPrinter#getPlayerIdentifier, line 27'
+    change: 'returns `""` instead'
+  - id: m4ae6089e
+    at: 'org.xxdc.oss.example.PlayerPrinter#playerToType, line 38'
+    change: 'returns `""` instead'
+  - id: m1bacd2b8
+    at: 'org.xxdc.oss.example.analysis.Analyzers#lambda$strategicTurningPoints$0, line 44'
+    change: 'returns `true` instead'
+  - id: m1a4869f3
+    at: 'org.xxdc.oss.example.analysis.Analyzers$GathererState#add, line 26'
+    change: '`+` becomes `-`'
+  - id: m1e691a7e
+    at: 'org.xxdc.oss.example.analysis.Analyzers$GathererState#add, line 21'
+    change: '`-` becomes `+`'
+  - id: m29cb8037
+    at: 'org.xxdc.oss.example.analysis.Analyzers$GathererState#add, line 20'
+    change: '`*` becomes `/`'
+  - id: m625730bb
+    at: 'org.xxdc.oss.example.analysis.Analyzers$GathererState#add, line 27'
+    change: 'returns `false` instead'
+  - id: m84cf5680
+    at: 'org.xxdc.oss.example.analysis.Analyzers$GathererState#add, line 17'
+    change: '`prevGameState == null` is always true'
+  - id: ma0947b82
+    at: 'org.xxdc.oss.example.analysis.Analyzers$GathererState#add, line 17'
+    change: '`prevGameState == null` is always false'
+  - id: meb25349e
+    at: 'org.xxdc.oss.example.analysis.Analyzers$GathererState#add, line 21'
+    change: '`+` becomes `-`'
+  - id: m92e41800
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint#from, line 119'
+    change: '`movePreventedImmediateLoss(prevGameState, gameState)` is always false'
+  - id: mdc1c9d76
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint#from, line 120'
+    change: 'returns `Optional.empty()` instead'
+  - id: mf5011b02
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint#lambda$movePreventedImmediateLoss$0, line 97'
+    change: '`player.equals(lastPlayer)` is always true'
+  - id: mf8ba631e
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint#lambda$movePreventedImmediateLoss$0, line 97'
+    change: '`player.equals(lastPlayer)` is always false'
+  - id: m31e3cd9b
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint#lambda$movePreventedImmediateLoss$1, line 99'
+    change: 'returns `false` instead'
+  - id: m015bb172
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint#movePreventedImmediateLoss, line 93'
+    change: '`gameState.availableMoves().isEmpty()` is always false'
+  - id: m0244357f
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint#movePreventedImmediateLoss, line 96'
+    change: 'returns `false` instead'
+  - id: m1ed0e291
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint#movePreventedImmediateLoss, line 93'
+    change: '`gameState.availableMoves().isEmpty()` is always true'
+  - id: m8e81799d
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint#movePreventedImmediateLoss, line 98'
+    change: 'anyMatch changed to allMatch'
+  - id: m913f7d78
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint#movePreventedImmediateLoss, line 97'
+    change: 'stage removed'
+  - id: ma23a816a
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint#movePreventedImmediateLoss, line 94'
+    change: 'returns `true` instead'
+  - id: m7fc60be9
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint#moveTakesCenterSquareControl, line 71'
+    change: 'returns `true` instead'
+  - id: m8660f717
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint#moveTakesCenterSquareControl, line 70'
+    change: '`gameState.board().dimension() % 2 == 0` is always false'
+  - id: mb9336e95
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint#moveTakesCenterSquareControl, line 81'
+    change: '`*` becomes `/`'
+  - id: mf8df2f18
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint#moveTakesCenterSquareControl, line 82'
+    change: '`prevGameState.board().isValidMove(centerLocation)` is always true'
+  - id: mee71f5b5
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint$CenterSquareControl#priorityLevel, line 36'
+    change: 'returns `null` instead'
+  - id: m6b2d3911
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint$GameWon#priorityLevel, line 60'
+    change: 'returns `null` instead'
+  - id: m7187128d
+    at: 'org.xxdc.oss.example.analysis.StrategicTurningPoint$ImmediateLossPrevention#priorityLevel, line 48'
+    change: 'returns `null` instead'
+  - id: m0100a9df
+    at: 'org.xxdc.oss.example.bot.AlphaBeta#alphabeta, line 88'
+    change: '`value > beta` is always false'
+  - id: m1df43794
+    at: 'org.xxdc.oss.example.bot.AlphaBeta#alphabeta, line 78'
+    change: '`config.exceedsMaxDepth(depth)` is always false'
+  - id: m229f95b4
+    at: 'org.xxdc.oss.example.bot.AlphaBeta#alphabeta, line 79'
+    change: 'returns `1` instead'
+  - id: m3adc0550
+    at: 'org.xxdc.oss.example.bot.AlphaBeta#alphabeta, line 103'
+    change: 'the assignment to `beta` is removed, so it keeps its earlier value'
+  - id: m59233669
+    at: 'org.xxdc.oss.example.bot.AlphaBeta#alphabeta, line 100'
+    change: '`<` becomes `<=`'
+  - id: m705d35f2
+    at: 'org.xxdc.oss.example.bot.AlphaBeta#alphabeta, line 88'
+    change: '`>` becomes `>=`'
+  - id: m755fe1e2
+    at: 'org.xxdc.oss.example.bot.AlphaBeta#alphabeta, line 103'
+    change: 'min changed to max'
+  - id: mc06512d2
+    at: 'org.xxdc.oss.example.bot.AlphaBeta#alphabeta, line 91'
+    change: 'max changed to min'
+  - id: mcd68a0e1
+    at: 'org.xxdc.oss.example.bot.AlphaBeta#alphabeta, line 100'
+    change: '`value < alpha` is always false'
+  - id: md481c2f2
+    at: 'org.xxdc.oss.example.bot.AlphaBeta#alphabeta, line 91'
+    change: 'the assignment to `alpha` is removed, so it keeps its earlier value'
+  - id: m5bd11d0d
+    at: 'org.xxdc.oss.example.bot.BotStrategy#lambda$mcts$96fdd80d$1, line 153'
+    change: 'returns `0` instead'
+  - id: m73e84591
+    at: 'org.xxdc.oss.example.bot.BotStrategy#mcts, line 150'
+    change: 'returns `null` instead'
+  - id: m2bd2e3da
+    at: 'org.xxdc.oss.example.bot.Custom#bestMove, line 23'
+    change: 'returns `0` instead'
+  - id: m9bcee6aa
+    at: 'org.xxdc.oss.example.bot.MaxN#bestMove, line 52'
+    change: 'the call to `log()` is removed'
+  - id: mcd12b967
+    at: 'org.xxdc.oss.example.bot.MaxN#bestMove, line 54'
+    change: '`>` becomes `>=`'
+  - id: m2b1cf956
+    at: 'org.xxdc.oss.example.bot.MaxN#currentPlayer, line 88'
+    change: 'returns `""` instead'
+  - id: m044fb819
+    at: 'org.xxdc.oss.example.bot.MaxN#maxn, line 68'
+    change: '`config.exceedsMaxDepth(depth)` is always false'
+  - id: m5f5c335a
+    at: 'org.xxdc.oss.example.bot.MaxN#maxn, line 79'
+    change: '`>` becomes `>=`'
+  - id: m5fa1e936
+    at: 'org.xxdc.oss.example.bot.Minimax#minimax, line 74'
+    change: 'returns `1` instead'
+  - id: mb7fa94df
+    at: 'org.xxdc.oss.example.bot.Minimax#minimax, line 73'
+    change: '`config.exceedsMaxDepth(depth)` is always false'
+  - id: m576fec80
+    at: 'org.xxdc.oss.example.bot.MonteCarloTreeSearch#defaultPolicy, line 199'
+    change: '`tempState.isTerminal()` is always true'
+  - id: m9b11738d
+    at: 'org.xxdc.oss.example.bot.MonteCarloTreeSearch$MCTSNode#select, line 122'
+    change: '`>` becomes `>=`'
+  - id: m25c59a76
+    at: 'org.xxdc.oss.example.bot.Paranoid#bestMove, line 78'
+    change: 'max changed to min'
+  - id: m8c53544f
+    at: 'org.xxdc.oss.example.bot.Paranoid#bestMove, line 78'
+    change: 'the assignment to `alpha` is removed, so it keeps its earlier value'
+  - id: m9fe084a0
+    at: 'org.xxdc.oss.example.bot.Paranoid#bestMove, line 77'
+    change: '`prune` is always true'
+  - id: maddc3c26
+    at: 'org.xxdc.oss.example.bot.Paranoid#bestMove, line 71'
+    change: 'the call to `log()` is removed'
+  - id: md1281214
+    at: 'org.xxdc.oss.example.bot.Paranoid#bestMove, line 77'
+    change: '`prune` is always false'
+  - id: m02bfcd5c
+    at: 'org.xxdc.oss.example.bot.Paranoid#paranoid, line 104'
+    change: 'the assignment to `alpha` is removed, so it keeps its earlier value'
+  - id: m1a7a1dbd
+    at: 'org.xxdc.oss.example.bot.Paranoid#paranoid, line 116'
+    change: '`prune` is always true'
+  - id: m1c24d74f
+    at: 'org.xxdc.oss.example.bot.Paranoid#paranoid, line 104'
+    change: 'max changed to min'
+  - id: m1c763382
+    at: 'org.xxdc.oss.example.bot.Paranoid#paranoid, line 105'
+    change: '`prune` is always true'
+  - id: m370cf70c
+    at: 'org.xxdc.oss.example.bot.Paranoid#paranoid, line 88'
+    change: '`state.lastPlayerIndex() != this.maximizerIndex()` is always true'
+  - id: m41bd137f
+    at: 'org.xxdc.oss.example.bot.Paranoid#paranoid, line 115'
+    change: 'min changed to max'
+  - id: m78a34604
+    at: 'org.xxdc.oss.example.bot.Paranoid#paranoid, line 116'
+    change: '`alpha >= beta` is always false'
+  - id: m8dd64338
+    at: 'org.xxdc.oss.example.bot.Paranoid#paranoid, line 93'
+    change: 'returns `1` instead'
+  - id: m9c9a3c93
+    at: 'org.xxdc.oss.example.bot.Paranoid#paranoid, line 116'
+    change: '`>=` becomes `>`'
+  - id: ma9e777aa
+    at: 'org.xxdc.oss.example.bot.Paranoid#paranoid, line 115'
+    change: 'the assignment to `beta` is removed, so it keeps its earlier value'
+  - id: mb8d6b6a4
+    at: 'org.xxdc.oss.example.bot.Paranoid#paranoid, line 96'
+    change: 'returns `1` instead'
+  - id: mc42e39c9
+    at: 'org.xxdc.oss.example.bot.Paranoid#paranoid, line 105'
+    change: '`>=` becomes `>`'
+  - id: me85952f4
+    at: 'org.xxdc.oss.example.bot.Paranoid#paranoid, line 105'
+    change: '`alpha >= beta` is always false'
+  - id: mef19a99c
+    at: 'org.xxdc.oss.example.bot.Paranoid#paranoid, line 105'
+    change: '`prune` is always false'
+  - id: mf8e623fe
+    at: 'org.xxdc.oss.example.bot.Paranoid#paranoid, line 116'
+    change: '`prune` is always false'
+  - id: m7f5d0d77
+    at: 'org.xxdc.oss.example.bot.custom.NaiveFifoGenerator#lambda$generateBotClass$0, line 48'
+    change: 'the call to `withMethod()` is removed'
+  - id: m3b7dd101
+    at: 'org.xxdc.oss.example.bot.custom.NaiveFifoGenerator#lambda$generateBotClass$2, line 47'
+    change: 'the call to `return_()` is removed'
+  - id: m0be71870
+    at: 'org.xxdc.oss.example.bot.custom.NaiveFifoGenerator#lambda$generateBotClass$4, line 91'
+    change: 'the call to `ireturn()` is removed'
+  - id: m42602ba8
+    at: 'AppLite#main, line 5'
+    change: 'the call to `play()` is removed'
+  - id: mfe2909ef
+    at: 'AppLiteHttp#lambda$main$0, line 28'
+    change: 'the call to `put()` is removed'
+  - id: m4677962c
+    at: 'AppLiteHttp#lambda$main$1, line 31'
+    change: '`g.moveNumber() == 1` is always true'
+  - id: m51e3f617
+    at: 'AppLiteHttp#lambda$main$1, line 31'
+    change: 'the call to `ifPresent()` is removed'
+  - id: md265b557
+    at: 'AppLiteHttp#lambda$main$1, line 31'
+    change: '`g.moveNumber() == 1` is always false'
+  - id: me1f32aa6
+    at: 'AppLiteHttp#lambda$main$2, line 31'
+    change: 'the call to `println()` is removed'
+  - id: m08a8f0c1
+    at: 'AppLiteHttp#main, line 29'
+    change: 'the call to `playWithAction()` is removed'
+  - id: m17b87694
+    at: 'AppLiteHttp#main, line 36'
+    change: 'the call to `println()` is removed'
+  - id: m1d46c88c
+    at: 'AppLiteHttp#main, line 17'
+    change: '`-` becomes `+`'
+  - id: m34741c49
+    at: 'AppLiteHttp#main, line 18'
+    change: '`status == 200` is always true'
+  - id: m4179d5cc
+    at: 'AppLiteHttp#main, line 35'
+    change: 'the call to `println()` is removed'
+  - id: m41c95f52
+    at: 'AppLiteHttp#main, line 18'
+    change: '`status == 200` is always false'
+  - id: m44cb7820
+    at: 'AppLiteHttp#main, line 19'
+    change: 'the call to `println()` is removed'
+  - id: mafa6d3e1
+    at: 'AppLiteHttp#main, line 17'
+    change: '`/` becomes `*`'
+  - id: m3e180e9e
+    at: 'org.xxdc.oss.example.App#getGreeting, line 88'
+    change: 'returns `""` instead'
+  - id: md24308f8
+    at: 'org.xxdc.oss.example.App#lambda$main$0, line 102'
+    change: 'returns `""` instead'
+  - id: m10b9ebf1
+    at: 'org.xxdc.oss.example.App#logLiveCommentary, line 55'
+    change: 'stage removed'
+  - id: m5c2a61a5
+    at: 'org.xxdc.oss.example.App#logLiveCommentary, line 55'
+    change: '`-` becomes `+`'
+  - id: mc1357234
+    at: 'org.xxdc.oss.example.App#logLiveCommentary, line 58'
+    change: 'the call to `forEach()` is removed'
+  - id: m7864356f
+    at: 'org.xxdc.oss.example.App#logPostAnalysisCommentary, line 67'
+    change: 'the call to `forEach()` is removed'
+  - id: m2b9f0e20
+    at: 'org.xxdc.oss.example.App#main, line 106'
+    change: 'the call to `run()` is removed'
+  - id: m87491249
+    at: 'org.xxdc.oss.example.App#main, line 104'
+    change: 'the call to `runFrom()` is removed'
+  - id: mf735af8e
+    at: 'org.xxdc.oss.example.App#main, line 103'
+    change: '`args.length > 0` is always true'
+  - id: m8622e9e9
+    at: 'org.xxdc.oss.example.App#run, line 48'
+    change: 'the call to `logPostAnalysisCommentary()` is removed'
+  - id: maead5ed0
+    at: 'org.xxdc.oss.example.App#runFrom, line 79'
+    change: 'the call to `play()` is removed'
+  - id: m22056373
+    at: 'org.xxdc.oss.example.AppTrainer#getGreeting, line 72'
+    change: 'returns `""` instead'
+  - id: m23afa3bf
+    at: 'org.xxdc.oss.example.AppTrainer#logLiveCommentary, line 51'
+    change: 'stage removed'
+  - id: m6debb21c
+    at: 'org.xxdc.oss.example.AppTrainer#logLiveCommentary, line 51'
+    change: '`-` becomes `+`'
+  - id: mfecd17fb
+    at: 'org.xxdc.oss.example.AppTrainer#logLiveCommentary, line 54'
+    change: 'the call to `forEach()` is removed'
+  - id: m26644d5e
+    at: 'org.xxdc.oss.example.AppTrainer#logPostAnalysisCommentary, line 63'
+    change: 'the call to `forEach()` is removed'
+  - id: m4342a4a9
+    at: 'org.xxdc.oss.example.AppTrainer#main, line 85'
+    change: 'the call to `run()` is removed'
+  - id: m6c1d341f
+    at: 'org.xxdc.oss.example.AppTrainer#run, line 43'
+    change: 'the call to `playWithAction()` is removed'
+  - id: md7429072
+    at: 'org.xxdc.oss.example.AppTrainer#run, line 44'
+    change: 'the call to `logPostAnalysisCommentary()` is removed'
+  - id: m01dff382
+    at: 'org.xxdc.oss.example.security.KyberKEMSpi$EmptySecretKey#getFormat, line 216'
+    change: 'returns `""` instead'
+  - id: m3c4fed6b
+    at: 'org.xxdc.oss.example.security.KyberParams#byKyberParameterSpec, line 51'
+    change: 'the for-each loop over `values()` reads past its last element, an ArrayIndexOutOfBoundsException'
+  - id: m2faef492
+    at: 'org.xxdc.oss.example.transport.SecureBouncyCastleKyberClient#registerSecurityProviders, line 25'
+    change: 'the call to `addProvider()` is removed'
+  - id: m77da1da0
+    at: 'org.xxdc.oss.example.transport.SecureBouncyCastleKyberClient#registerSecurityProviders, line 27'
+    change: 'the call to `addProvider()` is removed'
+  - id: mfa317737
+    at: 'org.xxdc.oss.example.transport.SecureBouncyCastleKyberClient#registerSecurityProviders, line 26'
+    change: 'the call to `addProvider()` is removed'
+  - id: m1d7e585f
+    at: 'org.xxdc.oss.example.transport.SecureBouncyCastleKyberServer#registerSecurityProviders, line 28'
+    change: 'the call to `addProvider()` is removed'
+  - id: mda5d64c4
+    at: 'org.xxdc.oss.example.transport.SecureBouncyCastleKyberServer#registerSecurityProviders, line 27'
+    change: 'the call to `addProvider()` is removed'
+  - id: mf1e55cd8
+    at: 'org.xxdc.oss.example.transport.SecureBouncyCastleKyberServer#registerSecurityProviders, line 29'
+    change: 'the call to `addProvider()` is removed'
+  - id: m330b0626
+    at: 'org.xxdc.oss.example.GameBoardNativeImpl#hasChain, line 61'
+    change: 'returns `false` instead'
+  - id: mc11a1088
+    at: 'org.xxdc.oss.example.GameBoardNativeImpl#hasMovesAvailable, line 66'
+    change: 'returns `true` instead'
+  - id: m40f9be2a
+    at: 'org.xxdc.oss.example.GameBoardNativeImpl#hasPlayer, line 114'
+    change: 'returns `false` instead'
+  - id: m6f3413d4
+    at: 'org.xxdc.oss.example.GameBoardNativeImpl#hasWinnableChain, line 89'
+    change: 'returns `true` instead'
+  - id: m547a9f1b
+    at: 'org.xxdc.oss.example.GameBoardNativeImpl#withMove, line 71'
+    change: '`this.isValidMove(location)` is always true'
+  - id: m07c3801e
+    at: 'org.xxdc.oss.example.interop.TicTacToeLibrary#initLibrary, line 74'
+    change: 'the call to `logVersionString()` is removed'
+  - id: m10609a17
+    at: 'org.xxdc.oss.example.interop.TicTacToeLibrary#initLibrary, line 73'
+    change: 'the call to `logVersion()` is removed'
+  - id: ma4059acc
+    at: 'org.xxdc.oss.example.interop.TicTacToeLibrary#lambda$initLibraryMethods$1, line 91'
+    change: 'returns `null` instead'
+  - id: m5986c42d
+    at: 'org.xxdc.oss.example.interop.TicTacToeLibrary#lambda$initLibraryMethods$3, line 96'
+    change: 'returns `null` instead'
+  - id: m1e325667
+    at: 'org.xxdc.oss.example.interop.TicTacToeLibrary#logVersion, line 123'
+    change: '`requiredLength <= 0` is always false'
+  - id: m896d8fcc
+    at: 'org.xxdc.oss.example.interop.TicTacToeLibrary#logVersion, line 131'
+    change: '`written != requiredLength` is always false'
+  - id: m8b939e76
+    at: 'org.xxdc.oss.example.interop.TicTacToeLibrary#logVersion, line 123'
+    change: '`<=` becomes `<`'
+  - id: me0c7bc09
+    at: 'org.xxdc.oss.example.interop.TicTacToeLibrary#logVersion, line 129'
+    change: '`written < 0` is always false'
+  - id: mec0c5751
+    at: 'org.xxdc.oss.example.interop.TicTacToeLibrary#logVersion, line 129'
+    change: '`<` becomes `<=`'
+  - id: ma4db45b0
+    at: 'org.xxdc.oss.example.interop.TicTacToeLibrary#logVersionString, line 111'
+    change: 'the call to `invokeExact()` is removed'
+  - id: m33976acf
+    at: 'org.xxdc.oss.example.GameClient#connectToServer, line 115'
+    change: 'the call to `interrupt()` is removed'
+  - id: m3db0c146
+    at: 'org.xxdc.oss.example.GameClient#connectToServer, line 143'
+    change: 'the call to `increment()` is removed'
+  - id: m59167301
+    at: 'org.xxdc.oss.example.GameClient#connectToServer, line 118'
+    change: 'the call to `submit()` is removed'
+  - id: m979f61a5
+    at: 'org.xxdc.oss.example.GameClient#connectToServer, line 110'
+    change: '`<` becomes `<=`'
+  - id: mbe76cdeb
+    at: 'org.xxdc.oss.example.GameClient#connectToServer, line 110'
+    change: '`submittedClients.sum() < 2 * maxGames` is always true'
+  - id: mf2bd8667
+    at: 'org.xxdc.oss.example.GameClient#connectToServer, line 110'
+    change: '`submittedClients.sum() < 2 * maxGames` is always false'
+  - id: mf5c5a504
+    at: 'org.xxdc.oss.example.GameClient#connectToServer, line 110'
+    change: '`*` becomes `/`'
+  - id: m0adbb998
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 131'
+    change: '`client != null` is always true'
+  - id: m18414e75
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 129'
+    change: 'the call to `run()` is removed'
+  - id: m2acb1981
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 120'
+    change: '`client != null` is always true'
+  - id: m465086ff
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 120'
+    change: '`client != null` is always false'
+  - id: m4a143acf
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 120'
+    change: 'the call to `close()` is removed'
+  - id: m551c9d02
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 120'
+    change: 'the call to `addSuppressed()` is removed'
+  - id: m5673a26e
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 120'
+    change: 'the call to `close()` is removed'
+  - id: m5709e590
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 131'
+    change: '`client != null` is always false'
+  - id: m5af36d98
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 138'
+    change: 'the call to `increment()` is removed'
+  - id: m5e09f732
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 131'
+    change: 'the call to `close()` is removed'
+  - id: mbc3f6d92
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 120'
+    change: 'the call to `addSuppressed()` is removed'
+  - id: mbd579e23
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 131'
+    change: 'the call to `close()` is removed'
+  - id: mca26057a
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 135'
+    change: 'the call to `increment()` is removed'
+  - id: md38c46b1
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 127'
+    change: 'the call to `setKeepAlive()` is removed'
+  - id: me00b61ea
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 132'
+    change: 'the call to `increment()` is removed'
+  - id: mece0706c
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 126'
+    change: 'the call to `increment()` is removed'
+  - id: mfaa1238f
+    at: 'org.xxdc.oss.example.GameClient#lambda$connectToServer$0, line 130'
+    change: 'the call to `increment()` is removed'
+  - id: m058302b3
+    at: 'org.xxdc.oss.example.GameClient#main, line 77'
+    change: '`>` becomes `>=`'
+  - id: m3cdb8a0a
+    at: 'org.xxdc.oss.example.GameClient#main, line 81'
+    change: 'the call to `awaitTermination()` is removed'
+  - id: m4af74733
+    at: 'org.xxdc.oss.example.GameClient#main, line 77'
+    change: '`args.length > 1` is always false'
+  - id: m9b73e055
+    at: 'org.xxdc.oss.example.GameClient#main, line 77'
+    change: '`args.length > 1` is always true'
+  - id: ma6f8cb29
+    at: 'org.xxdc.oss.example.GameClient#main, line 76'
+    change: '`args.length > 0` is always false'
+  - id: mc8e35194
+    at: 'org.xxdc.oss.example.GameClient#main, line 80'
+    change: 'the call to `shutdown()` is removed'
+  - id: mebd1f787
+    at: 'org.xxdc.oss.example.GameClient#main, line 79'
+    change: 'the call to `connectToServer()` is removed'
+  - id: mf5adaae3
+    at: 'org.xxdc.oss.example.GameClient#main, line 76'
+    change: '`args.length > 0` is always true'
+  - id: m410cbd97
+    at: 'org.xxdc.oss.example.GameServer#lambda$nextGame$0, line 143'
+    change: 'the call to `close()` is removed'
+  - id: m6a495298
+    at: 'org.xxdc.oss.example.GameServer#lambda$nextGame$0, line 143'
+    change: 'the call to `close()` is removed'
+  - id: m83f4d5c5
+    at: 'org.xxdc.oss.example.GameServer#lambda$nextGame$0, line 152'
+    change: 'the call to `close()` is removed'
+  - id: mb9af046a
+    at: 'org.xxdc.oss.example.GameServer#lambda$nextGame$0, line 143'
+    change: 'the call to `addSuppressed()` is removed'
+  - id: mbee4e3c4
+    at: 'org.xxdc.oss.example.GameServer#lambda$nextGame$0, line 155'
+    change: 'the call to `decrement()` is removed'
+  - id: me86ab658
+    at: 'org.xxdc.oss.example.GameServer#lambda$nextGame$0, line 152'
+    change: 'the call to `close()` is removed'
+  - id: mf1a5f2cb
+    at: 'org.xxdc.oss.example.GameServer#lambda$nextGame$0, line 143'
+    change: 'the call to `addSuppressed()` is removed'
+  - id: m0923e207
+    at: 'org.xxdc.oss.example.GameServer#main, line 56'
+    change: 'the call to `run()` is removed'
+  - id: m7266be2d
+    at: 'org.xxdc.oss.example.GameServer#main, line 56'
+    change: '`args.length > 0` is always true'
+  - id: m868b8cac
+    at: 'org.xxdc.oss.example.GameServer#main, line 56'
+    change: '`args.length > 0` is always false'
+  - id: m132e3283
+    at: 'org.xxdc.oss.example.GameServer#newVirtualThreadExecutor, line 124'
+    change: 'returns `null` instead'
+  - id: me623f23a
+    at: 'org.xxdc.oss.example.GameServer#run, line 74'
+    change: 'the call to `handleException()` is removed'
+  - id: mf951e907
+    at: 'org.xxdc.oss.example.GameServer#run, line 72'
+    change: 'the call to `serve()` is removed'
+  - id: m5cce9a7a
+    at: 'org.xxdc.oss.example.GameServer#updateStatsAndGetConcurrentGames, line 166'
+    change: 'returns `0L` instead'
+  - id: m66e2e026
+    at: 'org.xxdc.oss.example.transport.DuplexMessageHandler#checkInitialized, line 106'
+    change: '`initialized` is always true'
+  - id: m8bcf33f4
+    at: 'org.xxdc.oss.example.transport.DuplexMessageHandler#close, line 62'
+    change: 'the call to `close()` is removed'
+  - id: m9710282b
+    at: 'org.xxdc.oss.example.transport.DuplexMessageHandler#close, line 63'
+    change: 'the call to `close()` is removed'
+  - id: m86826394
+    at: 'org.xxdc.oss.example.transport.DuplexMessageHandler#receiveBytes, line 94'
+    change: 'the call to `checkInitialized()` is removed'
+  - id: m8f2f519e
+    at: 'org.xxdc.oss.example.transport.DuplexMessageHandler#receiveBytes, line 97'
+    change: '`>` becomes `>=`'
+  - id: m5718512a
+    at: 'org.xxdc.oss.example.transport.DuplexMessageHandler#receiveMessage, line 57'
+    change: 'returns `""` instead'
+  - id: mb36bbf9b
+    at: 'org.xxdc.oss.example.transport.DuplexMessageHandler#receiveMessage, line 56'
+    change: 'the call to `checkInitialized()` is removed'
+  - id: mad180dcf
+    at: 'org.xxdc.oss.example.transport.DuplexMessageHandler#receiveObject, line 78'
+    change: 'the call to `checkInitialized()` is removed'
+  - id: m06062da8
+    at: 'org.xxdc.oss.example.transport.DuplexMessageHandler#sendBytes, line 84'
+    change: '`>` becomes `>=`'
+  - id: maa6ab572
+    at: 'org.xxdc.oss.example.transport.DuplexMessageHandler#sendBytes, line 83'
+    change: 'the call to `checkInitialized()` is removed'
+  - id: mbb1b2eeb
+    at: 'org.xxdc.oss.example.transport.DuplexMessageHandler#sendBytes, line 84'
+    change: '`bytes.length > 1048576` is always false'
+  - id: m439fecc6
+    at: 'org.xxdc.oss.example.transport.DuplexMessageHandler#sendMessage, line 44'
+    change: 'the call to `sendBytes()` is removed'
+  - id: md977e3cc
+    at: 'org.xxdc.oss.example.transport.DuplexMessageHandler#sendMessage, line 43'
+    change: 'the call to `checkInitialized()` is removed'
+  - id: m0e39bbd6
+    at: 'org.xxdc.oss.example.transport.DuplexMessageHandler#sendObject, line 72'
+    change: 'the call to `checkInitialized()` is removed'
+  - id: mc938b602
+    at: 'org.xxdc.oss.example.transport.DuplexMessageHandler#sendObject, line 74'
+    change: 'the call to `flush()` is removed'
+  - id: m94414c61
+    at: 'org.xxdc.oss.example.transport.SecureDuplexMessageHandler#checkInitialized, line 171'
+    change: '`initialized` is always true'
+  - id: m8b8957c5
+    at: 'org.xxdc.oss.example.transport.SecureDuplexMessageHandler#close, line 162'
+    change: 'the call to `close()` is removed'
+  - id: mb1281051
+    at: 'org.xxdc.oss.example.transport.SecureDuplexMessageHandler#getOrDeriveAesKey, line 183'
+    change: '`aesKey != null` is always false'
+  - id: maddae502
+    at: 'org.xxdc.oss.example.transport.SecureDuplexMessageHandler#receiveMessage, line 124'
+    change: 'the call to `checkInitialized()` is removed'
+  - id: m6a2641fa
+    at: 'org.xxdc.oss.example.transport.SecureDuplexMessageHandler#sendMessage, line 82'
+    change: 'the call to `checkInitialized()` is removed'
+  - id: m86cb069f
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#array, line 98'
+    change: 'returns `List.of()` instead'
+  - id: m8ba12178
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#array, line 107'
+    change: '`-` becomes `+`'
+  - id: mc041df42
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#array, line 97'
+    change: '`-` becomes `+`'
+  - id: m248367e3
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#expect, line 230'
+    change: '`this.peek(c)` is always true'
+  - id: m8a1e0d24
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#nest, line 210'
+    change: '`>` becomes `>=`'
+  - id: m168d88d3
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#number, line 179'
+    change: '`+` becomes `-`'
+  - id: m2b0233c8
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#number, line 175'
+    change: '`this.peek(''E'')` is always false'
+  - id: m3a630268
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#number, line 176'
+    change: 'the assignment to `whole` is removed, so it keeps its earlier value'
+  - id: maca310de
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#number, line 178'
+    change: '`||` becomes `&&`'
+  - id: mb629a160
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#number, line 178'
+    change: '`this.peek(''-'')` is always false'
+  - id: mde4876f0
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#number, line 178'
+    change: '`this.peek(''+'')` is always false'
+  - id: m220278a0
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#object, line 68'
+    change: 'returns `Map.of()` instead'
+  - id: m58e2ffb2
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#object, line 61'
+    change: 'the call to `nest()` is removed'
+  - id: m64b9ce81
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#object, line 72'
+    change: '`this.peek(''"'')` is always true'
+  - id: m895b44c3
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#object, line 79'
+    change: 'the call to `whitespace()` is removed'
+  - id: mb0302701
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#object, line 67'
+    change: '`-` becomes `+`'
+  - id: mce45b037
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#object, line 84'
+    change: '`-` becomes `+`'
+  - id: mee1fc910
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#object, line 71'
+    change: 'the call to `whitespace()` is removed'
+  - id: mf92ce1d7
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#object, line 64'
+    change: 'the call to `whitespace()` is removed'
+  - id: m0abf0545
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#string, line 131'
+    change: '`at >= text.length()` is always false'
+  - id: m407350da
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#string, line 145'
+    change: '`+` becomes `-`'
+  - id: mbc0b9d7f
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#string, line 145'
+    change: '`at + 4 > text.length()` is always false'
+  - id: mceec40f6
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#string, line 145'
+    change: '`>` becomes `>=`'
+  - id: me14fd3ac
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#string, line 131'
+    change: '`>=` becomes `>`'
+  - id: m251e2d7a
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#value, line 52'
+    change: '`c == ''-''` is always true'
+  - id: m96015b86
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#value, line 52'
+    change: '`c <= ''9''` is always true'
+  - id: mf31f1da5
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#value, line 52'
+    change: '`c >= ''0''` is always true'
+  - id: maae79183
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#whitespace, line 218'
+    change: '`c != ''\r''` is always true'
+  - id: m7c749a79
+    at: 'org.xxdc.oss.example.transport.tcp.JsonReader#word, line 202'
+    change: '`text.startsWith(word, at)` is always true'
+  - id: m0ef892b7
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#fromGameStartedState, line 109'
+    change: '`"start".equals(message.get("message"))` is always true'
+  - id: m379f341f
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#fromGameStartedState, line 110'
+    change: 'returns `Optional.empty()` instead'
+  - id: m234bad9b
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#fromNextMoveState, line 53'
+    change: '`serverMessage == null` is always false'
+  - id: m37641b07
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#fromNextMoveState, line 73'
+    change: '`currentPlayerIndex >= 0` is always true'
+  - id: m46ff579f
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#fromNextMoveState, line 75'
+    change: '`currentPlayerIndex < playerMarkers.size()` is always true'
+  - id: m503bd0fa
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#fromNextMoveState, line 73'
+    change: 'a condition''s `&&` becomes `||`, or its `||` `&&`'
+  - id: m67ce3cb4
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#fromNextMoveState, line 73'
+    change: '`playerMarkers.isEmpty()` is always false'
+  - id: m69685f37
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#fromNextMoveState, line 75'
+    change: '`>` becomes `>=`'
+  - id: m89c1318d
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#fromNextMoveState, line 60'
+    change: 'returns `Optional.empty()` instead'
+  - id: mab72f448
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#fromNextMoveState, line 75'
+    change: '`<` becomes `<=`'
+  - id: mb2039901
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#fromNextMoveState, line 78'
+    change: '`content.size() != dimension * dimension` is always false'
+  - id: mca6f9500
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#fromNextMoveState, line 59'
+    change: '`"nextMove".equals(message.get("message"))` is always true'
+  - id: mce6267d2
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#fromNextMoveState, line 75'
+    change: '`>=` becomes `>`'
+  - id: me2aa736c
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#fromNextMoveState, line 79'
+    change: 'returns `Optional.empty()` instead'
+  - id: me8f17df1
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#fromNextMoveState, line 75'
+    change: '`dimension > 64` is always false'
+  - id: mf7965237
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#fromNextMoveState, line 75'
+    change: '`dimension >= 1` is always true'
+  - id: m5c7ea5c3
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#string, line 157'
+    change: 'the condition is always true'
+  - id: m54cb1e9e
+    at: 'org.xxdc.oss.example.transport.tcp.TcpProtocol#whole, line 164'
+    change: '`number == number` is always true'
+  - id: mf084490a
+    at: 'org.xxdc.oss.example.transport.tcp.TcpTransportClient#handleExit, line 88'
+    change: '`serverMessage == null` is always false'
+  - id: mfbae82fc
+    at: 'org.xxdc.oss.example.transport.tcp.TcpTransportClient#handleExit, line 88'
+    change: '`serverMessage == null` is always true'
+  - id: m0a147746
+    at: 'org.xxdc.oss.example.transport.tcp.TcpTransportClient#initPlayerMarker, line 105'
+    change: 'returns `""` instead'
