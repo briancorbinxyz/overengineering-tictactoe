@@ -30,6 +30,11 @@ public class TcpTransportTest {
     createClientServerGame(BotPlayer::new, BotPlayer::new);
   }
 
+  @Test(timeOut = 30000)
+  public void testCanPlayThreeInARowOnFiveByFiveOverTcp() throws Exception {
+    createClientServerGame(BotPlayer::new, BotPlayer::new, 5, 3);
+  }
+
   @Ignore("This is a manual test that needs to be run manually")
   public void testCanCreateClientServerHumanBotGame() throws Exception {
     createClientServerGame(HumanPlayer::new, BotPlayer::new);
@@ -42,6 +47,12 @@ public class TcpTransportTest {
    */
   private void createClientServerGame(Supplier<Player> p1Supplier, Supplier<Player> p2Supplier)
       throws Exception {
+    createClientServerGame(p1Supplier, p2Supplier, 3, 3);
+  }
+
+  private void createClientServerGame(
+      Supplier<Player> p1Supplier, Supplier<Player> p2Supplier, int dimension, int chainLength)
+      throws Exception {
     try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
         var serverSocket = new ServerSocket(0, 2, InetAddress.getLoopbackAddress())) {
       int port = serverSocket.getLocalPort();
@@ -53,7 +64,7 @@ public class TcpTransportTest {
       try (var client1Socket = serverSocket.accept()) {
         var client2 = startClientAsync(port, p2Supplier, executor);
         try (var client2Socket = serverSocket.accept();
-            var game = createSecureGame(client1Socket, client2Socket)) {
+            var game = createSecureGame(client1Socket, client2Socket, dimension, chainLength)) {
           log.log(Level.INFO, "[Server] Game started.");
           game.play();
           log.log(Level.INFO, "[Server] Game complete.");
@@ -67,14 +78,16 @@ public class TcpTransportTest {
     }
   }
 
-  private Game createSecureGame(Socket client1Socket, Socket client2Socket) {
+  private Game createSecureGame(
+      Socket client1Socket, Socket client2Socket, int dimension, int chainLength) {
     log.log(
         Level.INFO,
         "[Server] Clients [{0,number,#}, {1,number,#}] connected. Game ready to start.",
         client1Socket.getPort(),
         client2Socket.getPort());
     return new Game(
-        3,
+        dimension,
+        chainLength,
         false,
         new PlayerNode.Remote("X", new TcpTransportServer(client1Socket)),
         new PlayerNode.Remote("O", new TcpTransportServer(client2Socket)));

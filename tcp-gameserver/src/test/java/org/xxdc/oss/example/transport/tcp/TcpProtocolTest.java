@@ -34,9 +34,8 @@ public class TcpProtocolTest {
   // --- T019: Protocol v2 chain length tests ---
 
   @Test
-  public void testV2StartMessageIncludesChainLength() {
-    String msg = String.format(TcpProtocol.GAME_STARTED_JSON_FORMAT, "X", 3);
-    assertTrue(msg.contains("\"chainLength\":3"));
+  public void testV2StartMessageCarriesTheMarker() {
+    String msg = String.format(TcpProtocol.GAME_STARTED_JSON_FORMAT, "X");
     assertTrue(msg.contains("\"version\":2"));
     var marker = TcpProtocol.fromGameStartedState(msg);
     assertTrue(marker.isPresent());
@@ -44,17 +43,16 @@ public class TcpProtocolTest {
   }
 
   @Test
-  public void testV2StartMessageChainLengthParsing() {
-    String msg = String.format(TcpProtocol.GAME_STARTED_JSON_FORMAT, "O", 4);
-    int chainLength = TcpProtocol.chainLengthFromStartMessage(msg, 5);
-    assertEquals(chainLength, 4);
+  public void testStartMessageWithChainLengthStillParses() {
+    String msg =
+        "{\"version\":2,\"message\":\"start\",\"assignedPlayerMarker\":\"O\",\"chainLength\":4}";
+    assertEquals(TcpProtocol.fromGameStartedState(msg).orElseThrow(), "O");
   }
 
   @Test
-  public void testV1StartMessageDefaultsChainLengthToDimension() {
+  public void testV1StartMessageParses() {
     String v1Msg = "{\"version\":1,\"message\":\"start\",\"assignedPlayerMarker\":\"X\"}";
-    int chainLength = TcpProtocol.chainLengthFromStartMessage(v1Msg, 3);
-    assertEquals(chainLength, 3);
+    assertEquals(TcpProtocol.fromGameStartedState(v1Msg).orElseThrow(), "X");
   }
 
   @Test

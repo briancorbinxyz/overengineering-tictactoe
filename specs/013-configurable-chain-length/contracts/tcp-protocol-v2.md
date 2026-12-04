@@ -16,12 +16,15 @@
 {
   "version": 2,
   "message": "start",
-  "assignedPlayerMarker": "X",
-  "chainLength": 3
+  "assignedPlayerMarker": "X"
 }
 ```
 
-**New field**: `chainLength` — the winning chain length for this game session.
+No new field. The server sends the start message as each player's transport opens, which is
+before the game and its board exist, so it has no chain length to send. Every nextMove message
+carries it instead, in its board. (An earlier draft of this contract put `chainLength` here; the
+server could not fill it in, and no client read it.) A start message that does carry
+`chainLength` still parses.
 
 ### NextMove Message (v2)
 
@@ -53,6 +56,6 @@
 
 | Sender | Receiver | Behavior |
 |--------|----------|----------|
-| v2 server | v2 client | Full support — chainLength transmitted and used |
+| v2 server | v2 client | Full support — chainLength transmitted with every board and used |
 | v2 server | v1 client | Client rejects v2 start message (unknown version) |
 | v1 server | v2 client | Client defaults chainLength to board dimension |

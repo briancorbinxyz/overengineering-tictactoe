@@ -12,9 +12,11 @@ import org.xxdc.oss.example.GameState;
  * the game. The protocol defines two main message types: "start" to indicate the game has started,
  * and "nextMove" to communicate the current game state.
  *
- * <p>Protocol version 2 adds chainLength support: the start message includes the chain length, and
- * the board section of nextMove messages includes a chainLength field. Clients receiving a v1
- * message (no chainLength) default to chainLength = dimension.
+ * <p>Protocol version 2 adds chainLength support: the board section of nextMove messages includes a
+ * chainLength field, so every state a client receives carries the rule it is played by. Clients
+ * receiving a v1 message (no chainLength) default to chainLength = dimension. The start message
+ * carries only the assigned marker: the server sends it as each player connects, before the game
+ * and its board exist.
  */
 public class TcpProtocol {
 
@@ -28,19 +30,14 @@ public class TcpProtocol {
 
   /**
    * A constant representing the JSON format for a "game started" message (v2), which includes the
-   * version, message type, assigned player marker, and chain length.
+   * version, message type and assigned player marker.
    */
   public static final String GAME_STARTED_JSON_FORMAT =
-      "{"
-          + "\"version\":2,"
-          + "\"message\":\"start\","
-          + "\"assignedPlayerMarker\":\"%s\","
-          + "\"chainLength\":%d"
-          + "}";
+      "{" + "\"version\":2," + "\"message\":\"start\"," + "\"assignedPlayerMarker\":\"%s\"" + "}";
 
   /**
    * A regular expression pattern that matches a JSON string representing a "game started" message.
-   * Supports both v1 (no chainLength) and v2 (with chainLength).
+   * Accepts v1 and v2, and a start message that also carries a chainLength field.
    */
   public static final Pattern GAME_STARTED_JSON_PATTERN =
       Pattern.compile(
@@ -101,21 +98,5 @@ public class TcpProtocol {
       playerMarker = matcher.group(3);
     }
     return Optional.ofNullable(playerMarker);
-  }
-
-  /**
-   * Parses the chain length from a "game started" v2 message. Returns the board dimension as
-   * default if the message is v1 (no chainLength field).
-   *
-   * @param serverMessage the JSON "game started" message
-   * @param defaultChainLength the default to use if chainLength is absent (typically dimension)
-   * @return the parsed chain length, or defaultChainLength if not present
-   */
-  public static int chainLengthFromStartMessage(String serverMessage, int defaultChainLength) {
-    Matcher matcher = TcpProtocol.GAME_STARTED_JSON_PATTERN.matcher(serverMessage);
-    if (matcher.matches() && matcher.group(4) != null) {
-      return Integer.parseInt(matcher.group(4));
-    }
-    return defaultChainLength;
   }
 }
