@@ -1,16 +1,17 @@
 package org.xxdc.oss.example.transport.tcp;
 
+import static org.testng.Assert.assertTrue;
+
 import java.io.IOException;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import org.testng.annotations.Ignore;
 import org.testng.annotations.Test;
@@ -24,10 +25,6 @@ public class TcpTransportTest {
 
   private static final Logger log = System.getLogger(TcpTransportTest.class.getName());
 
-  private static final String SERVER_HOST = "localhost";
-
-  private static final int SERVER_PORT = getAvailablePort();
-
   @Test(timeOut = 30000)
   public void testCanCreateClientServerBotGame() throws Exception {
     createClientServerGame(BotPlayer::new, BotPlayer::new);
@@ -38,51 +35,34 @@ public class TcpTransportTest {
     createClientServerGame(HumanPlayer::new, BotPlayer::new);
   }
 
-  private void createClientServerGame(Supplier<Player> p1Supplier, Supplier<Player> p2Supplier) {
-    createClientServerGame(
-        p1Supplier, p2Supplier, (p1Socket, p2Socket) -> createSecureGame(p1Socket, p2Socket));
-  }
+  /**
+   * Plays one game over TCP between two clients and checks it ran to the end on both sides. The
+   * server socket is bound (on a port the system picks) before either client starts, so a client
+   * can always connect, and any failure on the server or in a client fails the test.
+   */
+  private void createClientServerGame(Supplier<Player> p1Supplier, Supplier<Player> p2Supplier)
+      throws Exception {
+    try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+        var serverSocket = new ServerSocket(0, 2, InetAddress.getLoopbackAddress())) {
+      int port = serverSocket.getLocalPort();
+      log.log(Level.INFO, "[Server] Game Server started. Listening on port {0,number,#}.", port);
 
-  private void createClientServerGame(
-      Supplier<Player> p1Supplier,
-      Supplier<Player> p2Supplier,
-      BiFunction<Socket, Socket, Game> gameSupplier) {
-    var executor = Executors.newVirtualThreadPerTaskExecutor();
-    var serverSocketFuture = startServerAsync(SERVER_PORT, executor);
-    try {
-      // Wait for the server to start before starting clients
-      serverSocketFuture
-          .thenRun(() -> startClientAsync(SERVER_HOST, SERVER_PORT, p1Supplier::get, executor))
-          .exceptionally(
-              (e) -> {
-                log.log(Level.ERROR, "P1 Exception: " + e.getMessage(), e);
-                return null;
-              });
-      serverSocketFuture
-          .thenRun(() -> startClientAsync(SERVER_HOST, SERVER_PORT, p2Supplier::get, executor))
-          .exceptionally(
-              (e) -> {
-                log.log(Level.ERROR, "P2 Exception: " + e.getMessage(), e);
-                return null;
-              });
+      var client1 = startClientAsync(port, p1Supplier, executor);
+      var client1Socket = serverSocket.accept();
+      var client2 = startClientAsync(port, p2Supplier, executor);
+      var client2Socket = serverSocket.accept();
 
-      // Wait for both clients to connect
-      var client1SocketFuture = serverSocketFuture.thenCompose(s -> acceptClientAsync(s, executor));
-      var client2SocketFuture = serverSocketFuture.thenCompose(s -> acceptClientAsync(s, executor));
-      var connectedGame = client1SocketFuture.thenCombine(client2SocketFuture, gameSupplier);
+      try (var game = createSecureGame(client1Socket, client2Socket)) {
+        log.log(Level.INFO, "[Server] Game started.");
+        game.play();
+        log.log(Level.INFO, "[Server] Game complete.");
+        assertTrue(game.history().getLast().isTerminal(), "the game should play to the end");
+      }
 
-      // Wait for both clients to finish connecting and start the game
-      var game = connectedGame.get();
-      log.log(Level.INFO, "[Server] Game started.");
-      game.play();
-      log.log(Level.INFO, "[Server] Game complete.");
-
-      // Close the server socket when done
-      serverSocketFuture.thenAccept(TcpTransportTest::closeServerSocket);
-      executor.shutdown();
-      executor.awaitTermination(10, TimeUnit.MINUTES);
-    } catch (InterruptedException | ExecutionException e) {
-      log.log(Level.ERROR, e);
+      // A client that failed (connecting, negotiating keys, or on a message it couldn't read)
+      // fails the test here, with its exception as the cause.
+      client1.get(10, TimeUnit.SECONDS);
+      client2.get(10, TimeUnit.SECONDS);
     }
   }
 
@@ -90,8 +70,8 @@ public class TcpTransportTest {
     log.log(
         Level.INFO,
         "[Server] Clients [{0,number,#}, {1,number,#}] connected. Game ready to start.",
-        client1Socket.getLocalPort(),
-        client2Socket.getLocalPort());
+        client1Socket.getPort(),
+        client2Socket.getPort());
     return new Game(
         3,
         false,
@@ -99,28 +79,11 @@ public class TcpTransportTest {
         new PlayerNode.Remote("O", new TcpTransportServer(client2Socket)));
   }
 
-  private static CompletableFuture<ServerSocket> startServerAsync(
-      int port, ExecutorService executor) {
-    return CompletableFuture.supplyAsync(
+  private static CompletableFuture<Void> startClientAsync(
+      int port, Supplier<Player> player, ExecutorService executor) {
+    return CompletableFuture.runAsync(
         () -> {
-          try {
-            var serverSocket = new ServerSocket(port);
-            log.log(
-                Level.INFO, "[Server] Game Server started. Listening on port {0,number,#}.", port);
-            return serverSocket;
-          } catch (IOException e) {
-            throw new RuntimeException("Error starting game server on port " + port, e);
-          }
-        },
-        executor);
-  }
-
-  private static void startClientAsync(
-      String host, int port, Supplier<Player> player, ExecutorService executor) {
-    CompletableFuture.runAsync(
-        () -> {
-          try {
-            var socket = new Socket(host, port);
+          try (var socket = new Socket(InetAddress.getLoopbackAddress(), port)) {
             log.log(
                 Level.INFO,
                 "[Client] Client connected to server on port {0,number,#} using local port"
@@ -134,42 +97,5 @@ public class TcpTransportTest {
           }
         },
         executor);
-  }
-
-  private static CompletableFuture<Socket> acceptClientAsync(
-      ServerSocket serverSocket, ExecutorService executor) {
-    return CompletableFuture.supplyAsync(
-        () -> {
-          try {
-            Socket clientSocket = serverSocket.accept();
-            log.log(Level.INFO, "[Server] Client connected to port " + clientSocket.getPort());
-            return clientSocket;
-          } catch (IOException e) {
-            throw new RuntimeException(
-                "Error accepting client on port " + serverSocket.getLocalPort(), e);
-          }
-        },
-        executor);
-  }
-
-  private static void closeServerSocket(ServerSocket serverSocket) {
-    try {
-      if (serverSocket != null && !serverSocket.isClosed()) {
-        serverSocket.close();
-        log.log(
-            Level.INFO,
-            "[Server] Server socket on port " + serverSocket.getLocalPort() + " closed");
-      }
-    } catch (IOException e) {
-      throw new RuntimeException("Error connecting to server on port " + e.getMessage(), e);
-    }
-  }
-
-  static int getAvailablePort() {
-    try (ServerSocket socket = new ServerSocket(0)) {
-      return socket.getLocalPort();
-    } catch (IOException e) {
-      throw new RuntimeException("Unable to find available port", e);
-    }
   }
 }
