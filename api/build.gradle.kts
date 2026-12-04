@@ -41,7 +41,7 @@ dependencies {
 tasks.register<JavaExec>("jmh") {
     mainClass.set("org.openjdk.jmh.Main")
     classpath = sourceSets["test"].runtimeClasspath
-    args = listOf("org.xxdc.oss.example.interop.benchmark.PlayerIdsBenchmark")
+    args = listOf("org.xxdc.oss.example.benchmark.PlayerIdsBenchmark")
 }
 
 // TODO: Disable preview features on the branch when the next JDK is released

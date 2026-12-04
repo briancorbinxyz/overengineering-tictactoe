@@ -4,6 +4,8 @@ import org.gradle.api.Project
 plugins {
     // Apply the java Plugin to add support for Java.
     java
+    // Line and branch coverage of each module by its own tests (reports only, no gate yet)
+    jacoco
 }
 
 repositories {
@@ -70,6 +72,25 @@ testing {
             // Use TestNG test framework
             useTestNG("7.5.1")
         }
+    }
+}
+
+// Coverage: each module is measured by its own tests only, never merged across modules, so
+// a module's number says what its own tests reach. Reports land in
+// build/reports/jacoco/test/ (HTML and XML) after every test run.
+jacoco {
+    // A release that reads Java 25 class files
+    toolVersion = "0.8.14"
+}
+
+tasks.named<Test>("test") {
+    finalizedBy(tasks.named("jacocoTestReport"))
+}
+
+tasks.named<JacocoReport>("jacocoTestReport") {
+    reports {
+        xml.required = true
+        html.required = true
     }
 }
 
