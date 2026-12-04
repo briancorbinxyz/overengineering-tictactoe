@@ -48,21 +48,22 @@ public class TcpTransportTest {
       log.log(Level.INFO, "[Server] Game Server started. Listening on port {0,number,#}.", port);
 
       var client1 = startClientAsync(port, p1Supplier, executor);
-      var client1Socket = serverSocket.accept();
-      var client2 = startClientAsync(port, p2Supplier, executor);
-      var client2Socket = serverSocket.accept();
-
-      try (var game = createSecureGame(client1Socket, client2Socket)) {
-        log.log(Level.INFO, "[Server] Game started.");
-        game.play();
-        log.log(Level.INFO, "[Server] Game complete.");
-        assertTrue(game.history().getLast().isTerminal(), "the game should play to the end");
+      // The accepted sockets close if the server side fails, so the clients stop waiting and the
+      // server's exception fails the test rather than the timeout.
+      try (var client1Socket = serverSocket.accept()) {
+        var client2 = startClientAsync(port, p2Supplier, executor);
+        try (var client2Socket = serverSocket.accept();
+            var game = createSecureGame(client1Socket, client2Socket)) {
+          log.log(Level.INFO, "[Server] Game started.");
+          game.play();
+          log.log(Level.INFO, "[Server] Game complete.");
+          assertTrue(game.history().getLast().isTerminal(), "the game should play to the end");
+        }
+        // A client that failed (connecting, negotiating keys, or on a message it couldn't read)
+        // fails the test here, with its exception as the cause.
+        client2.get(10, TimeUnit.SECONDS);
       }
-
-      // A client that failed (connecting, negotiating keys, or on a message it couldn't read)
-      // fails the test here, with its exception as the cause.
       client1.get(10, TimeUnit.SECONDS);
-      client2.get(10, TimeUnit.SECONDS);
     }
   }
 
