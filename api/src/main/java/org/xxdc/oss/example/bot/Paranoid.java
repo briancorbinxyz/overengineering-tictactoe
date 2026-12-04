@@ -17,6 +17,7 @@ public final class Paranoid implements BotStrategy {
 
   private static final int MAX_SCORE = 100;
   private static final int MIN_SCORE = -100;
+  private static final int DRAW_SCORE = 0;
 
   private final GameState initialState;
   private final BotStrategyConfig config;
@@ -51,8 +52,6 @@ public final class Paranoid implements BotStrategy {
       GameState newState = initialState.afterPlayerMoves(move);
       int score = paranoid(newState, 0);
       log(move, score, 0);
-
-      System.out.println("Paranoid: " + score);
       if (score > maxScore) {
         maxScore = score;
         bestMove = move;
@@ -67,7 +66,10 @@ public final class Paranoid implements BotStrategy {
       return MAX_SCORE - depth;
     } else if (state.lastPlayerIndex() != maximizerIndex() && state.lastPlayerHasChain()) {
       return MIN_SCORE + depth;
-    } else if (!state.hasMovesAvailable() || config.exceedsMaxDepth(depth)) {
+    } else if (!state.hasMovesAvailable()) {
+      // A draw is neither side's win: it scores between any win and any loss
+      return DRAW_SCORE;
+    } else if (config.exceedsMaxDepth(depth)) {
       return MIN_SCORE + depth;
     }
 

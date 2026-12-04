@@ -1,0 +1,3 @@
+key=id.bots-self-play-draws
+domain=aaa622b952db3317
+shape=elements(4:6e1a0707)

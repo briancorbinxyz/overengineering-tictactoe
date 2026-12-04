@@ -1,0 +1,3 @@
+key=id.bots-play-perfectly
+domain=c846c75ced76a8bc
+shape=elements(4:6e1a0707),elements(4480:bc38fbbd)
