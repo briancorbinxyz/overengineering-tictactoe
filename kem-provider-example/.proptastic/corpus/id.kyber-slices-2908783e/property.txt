@@ -1,0 +1,3 @@
+key=id.kyber-slices
+domain=f02063c513324b30
+shape=elements(3:46a61c0b),integers[-1,33],integers[-1,33]

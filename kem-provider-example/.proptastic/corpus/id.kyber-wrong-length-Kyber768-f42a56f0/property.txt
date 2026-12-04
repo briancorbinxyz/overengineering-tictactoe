@@ -1,0 +1,3 @@
+key=id.kyber-wrong-length-Kyber768
+domain=27587d99a8f565d4
+shape=integers[0,4096].excluding(1088)
