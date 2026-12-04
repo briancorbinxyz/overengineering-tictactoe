@@ -48,12 +48,23 @@ public enum KyberParams {
    * @throws IllegalArgumentException if the spec names no Kyber level
    */
   public static KyberParams byKyberParameterSpec(KyberParameterSpec spec) {
+    return byName(spec.getName());
+  }
+
+  /**
+   * Returns the level whose spec has this name.
+   *
+   * @param name a Kyber spec's name, as {@link KyberParameterSpec#getName()} gives it
+   * @return the matching {@link KyberParams}
+   * @throws IllegalArgumentException if no level has that name
+   */
+  static KyberParams byName(String name) {
     for (var level : values()) {
-      if (level.spec.getName().equals(spec.getName())) {
+      if (level.spec.getName().equals(name)) {
         return level;
       }
     }
-    throw new IllegalArgumentException("Not a Kyber level: " + spec.getName());
+    throw new IllegalArgumentException("Not a Kyber level: " + name);
   }
 
   /**

@@ -1,15 +1,3 @@
 # Ignores proposed and waiting for a person, written by `mutastic ignore --propose`: until
 # one is accepted (`mutastic ignore --accept ID`), its mutant still counts as missed.
-proposals:
-  - id: m81b9af08
-    at: 'org.xxdc.oss.example.security.KyberKEMSpi$KyberEncapsulatorDecapsulatorSpi#slice, line 196'
-    change: 'the call to `fill()` is removed'
-    code: 'Arrays.fill(secret, (byte) 0);'
-    reason: 'Differs only when something reads the copy of the secret after slice() returns. That can''t happen because the copy is local to slice() and is dropped there; the zeroing is hygiene.'
-    kind: equivalent
-  - id: m3c4fed6b
-    at: 'org.xxdc.oss.example.security.KyberParams#byKyberParameterSpec, line 51'
-    change: 'the for-each loop over `values()` reads past its last element, an ArrayIndexOutOfBoundsException'
-    code: 'for (var level : values()) {'
-    reason: 'Differs only when the spec names no Kyber level. That can''t happen because KyberParameterSpec has a private constructor and exactly three instances, one per level.'
-    kind: unreachable
+proposals: []
