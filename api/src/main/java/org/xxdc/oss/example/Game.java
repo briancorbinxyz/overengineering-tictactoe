@@ -154,8 +154,8 @@ public class Game implements Serializable, AutoCloseable {
 
   /**
    * Plays the game, rendering the board, applying player moves, and persisting the game state if
-   * enabled. The game continues until a winning player is found or there are no more moves
-   * available, at which point the winner or tie is logged.
+   * enabled. The game continues until a player wins, the board is full, or no player can still
+   * complete a chain (a draw), at which point the winner or tie is logged.
    */
   public void play() {
     playWithAction(null);
@@ -163,8 +163,8 @@ public class Game implements Serializable, AutoCloseable {
 
   /**
    * Plays the game, rendering the board, applying player moves, and persisting the game state if
-   * enabled. The game continues until a winning player is found or there are no more moves
-   * available, at which point the winner or tie is logged.
+   * enabled. The game continues until a player wins, the board is full, or no player can still
+   * complete a chain (a draw), at which point the winner or tie is logged.
    *
    * @param postMoveAction The action to perform after a move is made (if any)
    */
@@ -176,13 +176,13 @@ public class Game implements Serializable, AutoCloseable {
                 GamePersistence persistence = new GamePersistence();
                 File persistenceDir = gameFileDirectory();
                 GameState state = currentGameState();
-                boolean movesAvailable = state.hasMovesAvailable();
                 PlayerNode currentPlayer = playerNodes.byIndex(state.currentPlayerIndex());
                 Optional<String> winningPlayer = checkWon(state);
 
                 // Print Initial Setup
                 playerNodes.render();
-                while (winningPlayer.isEmpty() && movesAvailable) {
+                // Play ends at a win, a full board, or when no chain is left to win (a draw)
+                while (!state.isTerminal()) {
                   renderBoard();
                   log.log(Level.DEBUG, "Current Player: {0}", currentPlayer.playerMarker());
                   moveNumber += 1;
@@ -192,7 +192,6 @@ public class Game implements Serializable, AutoCloseable {
                     persistence.saveTo(gameFile(persistenceDir), this);
                   }
                   winningPlayer = checkWon(state);
-                  movesAvailable = state.hasMovesAvailable();
                   currentPlayer = playerNodes.byIndex(state.currentPlayerIndex());
                   if (postMoveAction != null) {
                     postMoveAction.accept(this);

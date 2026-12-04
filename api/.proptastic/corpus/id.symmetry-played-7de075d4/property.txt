@@ -1,0 +1,3 @@
+key=id.symmetry-played
+domain=5c842623453bbf40
+shape=domain(source),elements(8:44c08ed7)

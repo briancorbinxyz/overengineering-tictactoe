@@ -1,0 +1,3 @@
+key=id.move-purity-3x3
+domain=98e1bde792d100ea
+shape=elements(16127:1fcb18f8)

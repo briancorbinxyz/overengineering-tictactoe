@@ -1,0 +1,3 @@
+key=id.full-length-chains
+domain=1ecf35b768388db1
+shape=domain(source)

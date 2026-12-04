@@ -1,0 +1,3 @@
+key=id.valid-move-3x3
+domain=9e00b23f4b1497c9
+shape=elements(5478:700e8cd5),integers[-2,10]
