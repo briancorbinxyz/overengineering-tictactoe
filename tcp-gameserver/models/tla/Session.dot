@@ -1,0 +1,59 @@
+strict digraph DiskGraph {
+nodesep=0.35;
+subgraph cluster_graph {
+color="white";
+6227638085275543129 [label="/\\ moves = 0\n/\\ last = <<\"Init\">>\n/\\ phase = \"connected\"",style = filled]
+6227638085275543129 -> 1866779642810828764 [label="FollowedNext",color="black",fontcolor="black"];
+1866779642810828764 [label="/\\ moves = 0\n/\\ last = <<\"Start\">>\n/\\ phase = \"playing\""];
+6227638085275543129 -> 93131454535121210 [label="FollowedNext",color="black",fontcolor="black"];
+93131454535121210 [label="/\\ moves = 0\n/\\ last = <<\"NextMove\">>\n/\\ phase = \"failed\""];
+6227638085275543129 -> -6071733716201595721 [label="FollowedNext",color="black",fontcolor="black"];
+-6071733716201595721 [label="/\\ moves = 0\n/\\ last = <<\"Exit\">>\n/\\ phase = \"failed\""];
+6227638085275543129 -> 6347341971922575112 [label="FollowedNext",color="black",fontcolor="black"];
+6347341971922575112 [label="/\\ moves = 0\n/\\ last = <<\"Garbage\">>\n/\\ phase = \"failed\""];
+6227638085275543129 -> -365868815811763905 [label="FollowedNext",color="black",fontcolor="black"];
+-365868815811763905 [label="/\\ moves = 0\n/\\ last = <<\"HangUp\">>\n/\\ phase = \"failed\""];
+1866779642810828764 -> 4749160915887205014 [label="FollowedNext",color="black",fontcolor="black"];
+4749160915887205014 [label="/\\ moves = 0\n/\\ last = <<\"Start\">>\n/\\ phase = \"failed\""];
+1866779642810828764 -> -2167409258959996196 [label="FollowedNext",color="black",fontcolor="black"];
+-2167409258959996196 [label="/\\ moves = 1\n/\\ last = <<\"NextMove\">>\n/\\ phase = \"playing\""];
+1866779642810828764 -> 4320312039550036899 [label="FollowedNext",color="black",fontcolor="black"];
+4320312039550036899 [label="/\\ moves = 0\n/\\ last = <<\"Exit\">>\n/\\ phase = \"done\""];
+1866779642810828764 -> 6347341971922575112 [label="FollowedNext",color="black",fontcolor="black"];
+1866779642810828764 -> -6289045840867721663 [label="FollowedNext",color="black",fontcolor="black"];
+-6289045840867721663 [label="/\\ moves = 0\n/\\ last = <<\"HangUp\">>\n/\\ phase = \"done\""];
+-2167409258959996196 -> -5914854039808115852 [label="FollowedNext",color="black",fontcolor="black"];
+-5914854039808115852 [label="/\\ moves = 1\n/\\ last = <<\"Start\">>\n/\\ phase = \"failed\""];
+-2167409258959996196 -> -4940924973752417762 [label="FollowedNext",color="black",fontcolor="black"];
+-4940924973752417762 [label="/\\ moves = 2\n/\\ last = <<\"NextMove\">>\n/\\ phase = \"playing\""];
+-2167409258959996196 -> 7523616492577025338 [label="FollowedNext",color="black",fontcolor="black"];
+7523616492577025338 [label="/\\ moves = 1\n/\\ last = <<\"Exit\">>\n/\\ phase = \"done\""];
+-2167409258959996196 -> 4795473894043596416 [label="FollowedNext",color="black",fontcolor="black"];
+4795473894043596416 [label="/\\ moves = 1\n/\\ last = <<\"Garbage\">>\n/\\ phase = \"failed\""];
+-2167409258959996196 -> -9048088166141100639 [label="FollowedNext",color="black",fontcolor="black"];
+-9048088166141100639 [label="/\\ moves = 1\n/\\ last = <<\"HangUp\">>\n/\\ phase = \"done\""];
+-4940924973752417762 -> 3240552894278896209 [label="FollowedNext",color="black",fontcolor="black"];
+3240552894278896209 [label="/\\ moves = 2\n/\\ last = <<\"Start\">>\n/\\ phase = \"failed\""];
+-4940924973752417762 -> 2170393936710620321 [label="FollowedNext",color="black",fontcolor="black"];
+2170393936710620321 [label="/\\ moves = 3\n/\\ last = <<\"NextMove\">>\n/\\ phase = \"playing\""];
+-4940924973752417762 -> -7147213071538280815 [label="FollowedNext",color="black",fontcolor="black"];
+-7147213071538280815 [label="/\\ moves = 2\n/\\ last = <<\"Exit\">>\n/\\ phase = \"done\""];
+-4940924973752417762 -> 7864197680147237912 [label="FollowedNext",color="black",fontcolor="black"];
+7864197680147237912 [label="/\\ moves = 2\n/\\ last = <<\"Garbage\">>\n/\\ phase = \"failed\""];
+-4940924973752417762 -> -210541213306160767 [label="FollowedNext",color="black",fontcolor="black"];
+-210541213306160767 [label="/\\ moves = 2\n/\\ last = <<\"HangUp\">>\n/\\ phase = \"done\""];
+2170393936710620321 -> -4541142906143482957 [label="FollowedNext",color="black",fontcolor="black"];
+-4541142906143482957 [label="/\\ moves = 3\n/\\ last = <<\"Start\">>\n/\\ phase = \"failed\""];
+2170393936710620321 -> -3507624429561225208 [label="FollowedNext",color="black",fontcolor="black"];
+-3507624429561225208 [label="/\\ moves = 3\n/\\ last = <<\"Exit\">>\n/\\ phase = \"done\""];
+2170393936710620321 -> 8627073766928639376 [label="FollowedNext",color="black",fontcolor="black"];
+8627073766928639376 [label="/\\ moves = 3\n/\\ last = <<\"Garbage\">>\n/\\ phase = \"failed\""];
+2170393936710620321 -> -2899640855023420831 [label="FollowedNext",color="black",fontcolor="black"];
+-2899640855023420831 [label="/\\ moves = 3\n/\\ last = <<\"HangUp\">>\n/\\ phase = \"done\""];
+{rank = same; 6227638085275543129;}
+{rank = same; 1866779642810828764;}
+{rank = same; -2167409258959996196;}
+{rank = same; -4940924973752417762;}
+{rank = same; 2170393936710620321;}
+}
+}
