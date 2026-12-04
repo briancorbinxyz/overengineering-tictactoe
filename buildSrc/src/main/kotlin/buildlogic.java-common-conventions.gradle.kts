@@ -63,14 +63,18 @@ dependencies {
         // Define dependency versions as constraints
         implementation("org.apache.commons:commons-text:1.11.0")
     }
+    // Property tests (https://docs.proptastic.io), run by TestNG like any other @Test. Not on
+    // Maven Central yet: scripts/install-proptastic.sh installs it into the local Maven
+    // repository from a pinned commit. Test-only, so the published POMs never name it.
+    testImplementation("io.proptastic:proptastic:0.1.0")
 }
 
 testing {
     suites {
         // Configure the built-in test suite
         val test by getting(JvmTestSuite::class) {
-            // Use TestNG test framework
-            useTestNG("7.5.1")
+            // Use TestNG test framework (7.11.0: the version proptastic is tested with)
+            useTestNG("7.11.0")
         }
     }
 }
@@ -85,6 +89,10 @@ jacoco {
 
 tasks.named<Test>("test") {
     finalizedBy(tasks.named("jacocoTestReport"))
+    // A failed property's message is its report: the shrunk counterexample and how to pin it
+    testLogging {
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
 }
 
 tasks.named<JacocoReport>("jacocoTestReport") {

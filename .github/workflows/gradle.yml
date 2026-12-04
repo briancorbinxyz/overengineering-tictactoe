@@ -34,6 +34,23 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@dbbdc275be76ac10734476cc723d82dfe7ec6eda # v3.4.2
 
+    # proptastic (property tests) isn't on Maven Central yet: install it into ~/.m2 from the
+    # commit scripts/install-proptastic.sh pins, cached on that commit.
+    - name: Find the pinned proptastic
+      id: proptastic
+      run: echo "commit=$(sh scripts/install-proptastic.sh --commit)" >> "$GITHUB_OUTPUT"
+
+    - name: Cache proptastic
+      id: proptastic-cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.m2/repository/io/proptastic
+        key: proptastic-${{ steps.proptastic.outputs.commit }}
+
+    - name: Install proptastic
+      if: steps.proptastic-cache.outputs.cache-hit != 'true'
+      run: sh scripts/install-proptastic.sh
+
     - name: Build with Gradle Wrapper
       run: ./gradlew build
 
@@ -74,6 +91,24 @@ jobs:
         # https://github.com/actions/setup-java?tab=readme-ov-file#supported-distributions
         java-version: '25'
         distribution: 'temurin'
+
+    # The graph resolves the test dependencies too, proptastic among them.
+    # proptastic (property tests) isn't on Maven Central yet: install it into ~/.m2 from the
+    # commit scripts/install-proptastic.sh pins, cached on that commit.
+    - name: Find the pinned proptastic
+      id: proptastic
+      run: echo "commit=$(sh scripts/install-proptastic.sh --commit)" >> "$GITHUB_OUTPUT"
+
+    - name: Cache proptastic
+      id: proptastic-cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.m2/repository/io/proptastic
+        key: proptastic-${{ steps.proptastic.outputs.commit }}
+
+    - name: Install proptastic
+      if: steps.proptastic-cache.outputs.cache-hit != 'true'
+      run: sh scripts/install-proptastic.sh
 
     # Generates and submits a dependency graph, enabling Dependabot Alerts for all project dependencies.
     # See: https://github.com/gradle/actions/blob/main/dependency-submission/README.md

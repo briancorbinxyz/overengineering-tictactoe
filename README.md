@@ -197,6 +197,7 @@ hyperfine -n standard './scripts/bench.sh' -n aot './scripts/bench.sh --aot'
 
 #### Tests and coverage
 
+- Some tests are property tests, written with [proptastic](https://docs.proptastic.io): one `@Test` checks a rule against many drawn inputs, and a failure prints the smallest input that breaks it. proptastic isn't on Maven Central yet, so install it once into your local Maven repository (`~/.m2`) from the commit the build pins: `sh scripts/install-proptastic.sh`. CI does the same.
 - `./gradlew test -PskipSigning=true` runs every module's TestNG tests, then writes each module's JaCoCo report to `<module>/build/reports/jacoco/test/` (HTML and XML). Each module is measured by its own tests only.
 - `python3 scripts/coverage.py` prints the modules' line, branch and instruction coverage as a table. CI adds the same table to each run's summary and keeps the reports as an artifact.
 
