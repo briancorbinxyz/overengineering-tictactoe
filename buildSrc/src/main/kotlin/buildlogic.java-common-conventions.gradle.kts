@@ -102,6 +102,45 @@ tasks.named<JacocoReport>("jacocoTestReport") {
     }
 }
 
+// The gate: each module's own tests cover at least 90% of its lines, checked by `check` (so by
+// `build`). A module leaves classes out only by naming them, each with its reason, in its build
+// script:
+//
+//     extra["coverageExclusions"] = mapOf("org/xxdc/oss/example/GameClient*" to "a load generator")
+//
+// A key is a class file path under the classes directory, without ".class"; * matches any text.
+//
+// Never with an annotation on hand-written code: that hides the code from mutation testing too.
+val coverageMinimum = "0.90".toBigDecimal()
+
+afterEvaluate {
+    @Suppress("UNCHECKED_CAST")
+    val excluded = (extra.properties["coverageExclusions"] as Map<String, String>?)?.keys.orEmpty()
+    val measured = files(
+        the<SourceSetContainer>()["main"].output.classesDirs.files.map { dir ->
+            fileTree(dir) { exclude(excluded.map { "$it.class" }) }
+        }
+    )
+    tasks.named<JacocoReport>("jacocoTestReport") {
+        classDirectories.setFrom(measured)
+    }
+    tasks.named<JacocoCoverageVerification>("jacocoTestCoverageVerification") {
+        classDirectories.setFrom(measured)
+        violationRules {
+            rule {
+                limit {
+                    counter = "LINE"
+                    minimum = coverageMinimum
+                }
+            }
+        }
+    }
+}
+
+tasks.named("check") {
+    dependsOn(tasks.named("jacocoTestCoverageVerification"))
+}
+
 val projectVersion by extra("4.0.0")
 
 val jdkVersion = 25
