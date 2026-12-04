@@ -5,6 +5,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.UnknownHostException;
@@ -19,9 +20,10 @@ import java.security.PublicKey;
 import java.security.SecureRandom;
 import java.security.Security;
 import java.util.Arrays;
-import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
@@ -70,54 +72,32 @@ public class SecureConnectionTest {
 
   private static final Logger log = System.getLogger(SecureConnectionTest.class.getName());
 
-  @Test
-  public void testSecureConnection() {
-    ExecutorService service = Executors.newVirtualThreadPerTaskExecutor();
-    var serverTask =
-        new Runnable() {
-          public void run() {
-            try (var serverSocket = new ServerSocket(9090)) {
-              log.log(Level.INFO, "Server accepting connections on {0}...", serverSocket);
-              var serverSession = service.submit(new Server(serverSocket));
-              serverSession.get();
-            } catch (IOException e) {
-              e.printStackTrace();
-            } catch (InterruptedException e) {
-              e.printStackTrace();
-            } catch (ExecutionException e) {
-              throw new RuntimeException(e);
-            }
-          }
-        };
-    var clientTask =
-        new Runnable() {
-          public void run() {
-            try (var clientSocket = new Socket("localhost", 9090)) {
-              log.log(Level.INFO, "Client accepting connections on {0}...", clientSocket);
-              var clientSession = service.submit(new Client(clientSocket));
-              clientSession.get();
-            } catch (Exception e) {
-              Assert.fail("Exception during secure connection check.", e);
-              log.log(Level.ERROR, e.getMessage(), e);
-              throw new RuntimeException(e);
-            }
-          }
-        };
+  @Test(timeOut = 60000)
+  public void testSecureConnection() throws Exception {
+    // Bind before the client starts, on a port the system picks: the client can always connect,
+    // and the test never clashes with a game server (default 9090) or another test JVM.
+    try (ExecutorService service = Executors.newVirtualThreadPerTaskExecutor();
+        var serverSocket = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+      int port = serverSocket.getLocalPort();
+      log.log(Level.INFO, "Server accepting connections on {0}...", serverSocket);
+      Future<String> server = service.submit(() -> new Server(serverSocket).call());
+      Future<String> client =
+          service.submit(
+              () -> {
+                try (var clientSocket = new Socket(InetAddress.getLoopbackAddress(), port)) {
+                  log.log(Level.INFO, "Client connected on {0}...", clientSocket);
+                  return new Client(clientSocket).call();
+                }
+              });
 
-    try {
-      var serverSesion = service.submit(serverTask);
-      var clientSession = service.submit(clientTask);
-
-      serverSesion.get();
-      clientSession.get();
-      service.shutdown();
-      service.awaitTermination(10, TimeUnit.MINUTES);
-    } catch (Exception e) {
-      Assert.fail("Exception during secure connection check.", e);
+      // Each side's failure fails the test, and each must read the other's message, decrypted
+      // with the key the KEM exchange gave it.
+      Assert.assertEquals(client.get(), "Hi, I'm the SERVER!");
+      Assert.assertEquals(server.get(), "Hi, I'm the CLIENT!");
     }
   }
 
-  private static class Server extends Remote implements Runnable {
+  private static class Server extends Remote implements Callable<String> {
 
     static {
       // Register provider 'BC' for symmetric shared key encryption
@@ -126,7 +106,9 @@ public class SecureConnectionTest {
       // for secure encapsulated key exchange
       Security.addProvider(new BouncyCastlePQCProvider());
       // Register provider 'BCQPC' (BouncyCastle Post-Quantum Security Provider)
-      // Register custom provider to use JDK KEMSpi with 'BCQPC'
+      // Register custom provider to use JDK KEMSpi with 'BCQPC', replacing one another test
+      // registered (addProvider ignores a name that's already there)
+      Security.removeProvider("BCPQC.KEM");
       Security.addProvider(new KyberKEMProvider());
     }
 
@@ -137,33 +119,27 @@ public class SecureConnectionTest {
     }
 
     @Override
-    public void run() {
-      try {
-        // Receiver side
-        KeyPairGenerator g = KeyPairGenerator.getInstance("Kyber");
-        KeyPair kp = g.generateKeyPair();
-        publishKey(kp.getPublic());
+    public String call() throws Exception {
+      // Receiver side
+      KeyPairGenerator g = KeyPairGenerator.getInstance("Kyber");
+      KeyPair kp = g.generateKeyPair();
+      publishKey(kp.getPublic());
 
-        // Receiver side
-        byte[] em = receiveBytes();
-        byte[] params = receiveBytes();
-        KEM kemR = KEM.getInstance("Kyber", "BCPQC.KEM");
-        AlgorithmParameters algParams = AlgorithmParameters.getInstance("Kyber");
-        algParams.init(params);
-        KyberParameterSpec specR = algParams.getParameterSpec(KyberParameterSpec.class);
-        KEM.Decapsulator d = kemR.newDecapsulator(kp.getPrivate(), specR);
-        SecretKey secR = d.decapsulate(em);
-        log.log(Level.DEBUG, "SERVER: RCVR Secret Key: {0}", secR);
-        log.log(Level.DEBUG, Arrays.toString(secR.getEncoded()));
-        sendMessage("Hi, I'm the SERVER!", secR);
-        String decrypted = receiveMessage(secR);
-        log.log(Level.INFO, "SERVER: RCVR Message: {0} Length: {1}", decrypted, decrypted.length());
-
-      } catch (NoSuchAlgorithmException e) {
-        e.printStackTrace();
-      } catch (Exception e) {
-        e.printStackTrace();
-      }
+      // Receiver side
+      byte[] em = receiveBytes();
+      byte[] params = receiveBytes();
+      KEM kemR = KEM.getInstance("Kyber", "BCPQC.KEM");
+      AlgorithmParameters algParams = AlgorithmParameters.getInstance("Kyber");
+      algParams.init(params);
+      KyberParameterSpec specR = algParams.getParameterSpec(KyberParameterSpec.class);
+      KEM.Decapsulator d = kemR.newDecapsulator(kp.getPrivate(), specR);
+      SecretKey secR = d.decapsulate(em);
+      log.log(Level.DEBUG, "SERVER: RCVR Secret Key: {0}", secR);
+      log.log(Level.DEBUG, Arrays.toString(secR.getEncoded()));
+      sendMessage("Hi, I'm the SERVER!", secR);
+      String decrypted = receiveMessage(secR);
+      log.log(Level.INFO, "SERVER: RCVR Message: {0} Length: {1}", decrypted, decrypted.length());
+      return decrypted;
     }
 
     private void publishKey(PublicKey key) throws IOException {
@@ -189,14 +165,16 @@ public class SecureConnectionTest {
     }
   }
 
-  private static class Client extends Remote implements Runnable {
+  private static class Client extends Remote implements Callable<String> {
 
     static {
       // Register provider 'BC' for symmetric shared key encryption
       Security.addProvider(new BouncyCastleProvider());
       // Register provider 'BCQPC' (BouncyCastle Post-Quantum Security Provider)
       Security.addProvider(new BouncyCastlePQCProvider());
-      // Reginster custom provider to use KEMSpi with 'BCQPC'
+      // Register custom provider to use KEMSpi with 'BCQPC', replacing one another test
+      // registered (addProvider ignores a name that's already there)
+      Security.removeProvider("BCPQC.KEM");
       Security.addProvider(new KyberKEMProvider());
     }
 
@@ -206,53 +184,33 @@ public class SecureConnectionTest {
     }
 
     @Override
-    public void run() {
-      try {
-        // Sender side
-        KEM kemS = KEM.getInstance("Kyber", "BCPQC.KEM");
-        PublicKey pkR = retrieveKey();
-        // https://github.com/bcgit/bc-java/blob/main/prov/src/test/java/org/bouncycastle/pqc/jcajce/provider/test/KyberKeyPairGeneratorTest.java
-        KyberParameterSpec specS = KyberParameterSpec.kyber1024;
-        KEM.Encapsulator e = kemS.newEncapsulator(pkR, specS, null);
-        KEM.Encapsulated enc = e.encapsulate();
-        SecretKey secS = enc.key();
-        log.log(Level.DEBUG, "CLIENT: NOOP Secret Key: {0}", secS);
-        log.log(Level.DEBUG, () -> Arrays.toString(secS.getEncoded()));
-        sendBytes(enc.encapsulation());
-        log.log(
-            Level.DEBUG,
-            "CLIENT: SNDR Secret Key (Encap): {0} Length: {1}",
-            enc.encapsulation(),
-            enc.encapsulation().length);
-        sendBytes(enc.params());
-        log.log(
-            Level.DEBUG,
-            "CLIENT: SNDR Secret Key (Params): {0} Length: {1}",
-            enc.params(),
-            enc.params().length);
-        sendMessage("Hi, I'm the CLIENT!", secS);
-        String decrypted = receiveMessage(secS);
-        log.log(Level.INFO, "CLIENT: RCVR Message: {0} Length: {1}", decrypted, decrypted.length());
-
-      } catch (NoSuchAlgorithmException e) {
-        log.log(Level.ERROR, e.getMessage(), e);
-      } catch (ClassNotFoundException e) {
-        log.log(Level.ERROR, e.getMessage(), e);
-      } catch (IOException e) {
-        log.log(Level.ERROR, e.getMessage(), e);
-      } catch (InvalidKeyException e) {
-        log.log(Level.ERROR, e.getMessage(), e);
-      } catch (InvalidAlgorithmParameterException e) {
-        log.log(Level.ERROR, e.getMessage(), e);
-      } catch (NoSuchProviderException e) {
-        log.log(Level.ERROR, e.getMessage(), e);
-      } catch (NoSuchPaddingException e) {
-        log.log(Level.ERROR, e.getMessage(), e);
-      } catch (IllegalBlockSizeException e) {
-        log.log(Level.ERROR, e.getMessage(), e);
-      } catch (BadPaddingException e) {
-        log.log(Level.ERROR, e.getMessage(), e);
-      }
+    public String call() throws Exception {
+      // Sender side
+      KEM kemS = KEM.getInstance("Kyber", "BCPQC.KEM");
+      PublicKey pkR = retrieveKey();
+      // https://github.com/bcgit/bc-java/blob/main/prov/src/test/java/org/bouncycastle/pqc/jcajce/provider/test/KyberKeyPairGeneratorTest.java
+      KyberParameterSpec specS = KyberParameterSpec.kyber1024;
+      KEM.Encapsulator e = kemS.newEncapsulator(pkR, specS, null);
+      KEM.Encapsulated enc = e.encapsulate();
+      SecretKey secS = enc.key();
+      log.log(Level.DEBUG, "CLIENT: NOOP Secret Key: {0}", secS);
+      log.log(Level.DEBUG, () -> Arrays.toString(secS.getEncoded()));
+      sendBytes(enc.encapsulation());
+      log.log(
+          Level.DEBUG,
+          "CLIENT: SNDR Secret Key (Encap): {0} Length: {1}",
+          enc.encapsulation(),
+          enc.encapsulation().length);
+      sendBytes(enc.params());
+      log.log(
+          Level.DEBUG,
+          "CLIENT: SNDR Secret Key (Params): {0} Length: {1}",
+          enc.params(),
+          enc.params().length);
+      sendMessage("Hi, I'm the CLIENT!", secS);
+      String decrypted = receiveMessage(secS);
+      log.log(Level.INFO, "CLIENT: RCVR Message: {0} Length: {1}", decrypted, decrypted.length());
+      return decrypted;
     }
 
     private PublicKey retrieveKey() throws ClassNotFoundException, IOException {

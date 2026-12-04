@@ -39,6 +39,9 @@ public class KyberKEMSpiTest {
 
   @Test
   public void testCanLoadRegisteredKyberKEMSpi() {
+    // The provider list is JVM-wide, and addProvider ignores a name that's already there, so a
+    // provider another test registered would win. Replace it, so this test checks this class.
+    Security.removeProvider("BCPQC.KEM");
     Security.addProvider(new KyberKEMProvider());
     try {
       var kem = KEM.getInstance("Kyber", "BCPQC.KEM");
