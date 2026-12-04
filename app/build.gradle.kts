@@ -12,6 +12,12 @@ plugins {
 
 group = "org.xxdc.oss.example"
 
+// Left out of the coverage gate, each with its reason (see the convention plugin)
+extra["coverageExclusions"] = mapOf(
+    "AppLite*" to "a JEP 512 compact source file demo, run by hand",
+    "AppLiteHttp*" to "a demo that calls api.github.com before it plays",
+)
+
 dependencies {
     implementation(project(":api"))
 
@@ -74,7 +80,8 @@ tasks.run.configure {
 tasks.register<JavaExec>("runLiteHttp") {
     group = "application"
     description = "Run the AppLiteHttp demo that performs an HTTP GET then plays a game"
-    mainClass.set("org.xxdc.oss.example.AppLiteHttp")
+    // A compact source file (JEP 512): its class is in the unnamed package
+    mainClass.set("AppLiteHttp")
     classpath = sourceSets.main.get().runtimeClasspath
     // Allow interactive input if needed
     standardInput = System.`in`

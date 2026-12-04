@@ -9,6 +9,11 @@ plugins {
 
 group = "org.xxdc.oss.example"
 
+// Left out of the coverage gate, each with its reason (see the convention plugin)
+extra["coverageExclusions"] = mapOf(
+    "org/xxdc/oss/example/GameClient*" to "a load generator opening 2,000 sockets, run by hand",
+)
+
 dependencies {
 
     // JDK9: Platform Logging (Third-Party)

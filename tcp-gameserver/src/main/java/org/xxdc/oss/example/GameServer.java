@@ -6,12 +6,14 @@ import java.lang.System.Logger.Level;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.LongAccumulator;
 import java.util.concurrent.atomic.LongAdder;
-import java.util.function.Supplier;
 import org.xxdc.oss.example.transport.tcp.TcpTransportServer;
 
 /**
@@ -51,21 +53,69 @@ public class GameServer {
    * @throws Exception if there is an error starting the server
    */
   public static void main(String[] args) throws Exception {
+    run(args.length > 0 ? Integer.parseInt(args[0]) : 9090, CONNECTION_TIMEOUT);
+  }
+
+  /**
+   * Serves games on the port until no player connects within the timeout.
+   *
+   * @param port the port to listen on, or 0 for one the system picks
+   * @param timeoutMillis how long to wait for a player before shutting down
+   * @return the server, with its statistics
+   */
+  static GameServer run(int port, int timeoutMillis) {
     GameServer server = new GameServer();
-    try (ServerSocket serverSocket =
-            new ServerSocket(args.length > 0 ? Integer.parseInt(args[0]) : 9090, 10000);
+    try (ServerSocket serverSocket = new ServerSocket(port, 10000);
         ExecutorService executor = newVirtualThreadExecutor(); ) {
-      serverSocket.setSoTimeout(CONNECTION_TIMEOUT);
+      serverSocket.setSoTimeout(timeoutMillis);
       log.log(Level.INFO, "Starting tic-tac-toe game server at {0}", serverSocket);
-      server.listenForPlayers(executor, serverSocket);
+      server.serve(serverSocket, executor, Long.MAX_VALUE);
     } catch (Exception e) {
       handleException(e);
     } finally {
       log.log(Level.INFO, "Server shutting down...");
-      log.log(Level.INFO, "Total games played: {0}", server.totalGames.get());
-      log.log(
-          Level.INFO, "Maximum number of concurrent games: {0}", server.maxConcurrentGames.get());
+      log.log(Level.INFO, "Total games played: {0}", server.totalGames());
+      log.log(Level.INFO, "Maximum number of concurrent games: {0}", server.maxConcurrentGames());
     }
+    return server;
+  }
+
+  /**
+   * Pairs the players who connect to the socket into games, played on the executor, until {@code
+   * games} games have started; then waits for them to end.
+   *
+   * @param serverSocket where players connect
+   * @param executor where the games are played
+   * @param games how many games to start
+   * @return the games, each ended
+   * @throws IOException if accepting a player fails
+   */
+  public List<Game> serve(ServerSocket serverSocket, ExecutorService executor, long games)
+      throws IOException {
+    var started = new ArrayList<CompletableFuture<Game>>();
+    for (long i = 0; i < games; i++) {
+      started.add(nextGame(serverSocket, executor));
+    }
+    return started.stream().map(CompletableFuture::join).toList();
+  }
+
+  /** The total number of games started. */
+  public long totalGames() {
+    return totalGames.get();
+  }
+
+  /** The most games played at once. */
+  public long maxConcurrentGames() {
+    return maxConcurrentGames.get();
+  }
+
+  /** The exception at the bottom of a chain of causes. */
+  static Throwable rootCause(Throwable e) {
+    Throwable cause = e;
+    while (cause.getCause() != null) {
+      cause = cause.getCause();
+    }
+    return cause;
   }
 
   private static ExecutorService newVirtualThreadExecutor() {
@@ -74,58 +124,38 @@ public class GameServer {
     return executor;
   }
 
-  private static void handleException(Exception e) {
-    Throwable cause = e;
-    while (cause.getCause() != null) {
-      cause = cause.getCause();
-    }
-    switch (cause) {
+  static void handleException(Exception e) {
+    switch (rootCause(e)) {
       case SocketTimeoutException se ->
           log.log(Level.INFO, "Server connection timed out after {0}ms.", CONNECTION_TIMEOUT);
       default -> log.log(Level.ERROR, "Unexpected exception: {0}", e.getMessage(), e);
     }
   }
 
-  private void listenForPlayers(ExecutorService executor, ServerSocket serverSocket)
+  private CompletableFuture<Game> nextGame(ServerSocket serverSocket, ExecutorService executor)
       throws IOException {
-    while (true) {
-      log.log(Level.INFO, "Waiting for players to connect...");
-      var clientSocket1Future = CompletableFuture.supplyAsync(clientSocket(serverSocket), executor);
-      // block
-      var clientSocket2Future = CompletableFuture.completedFuture(clientSocket(serverSocket).get());
-      // run game asynchronously
-      clientSocket1Future.thenCombineAsync(
-          clientSocket2Future,
-          (clientSocket1, clientSocket2) -> {
-            try {
-              var playerX = new PlayerNode.Remote("X", new TcpTransportServer(clientSocket1));
-              var playerO = new PlayerNode.Remote("O", new TcpTransportServer(clientSocket2));
-              log.log(
-                  Level.INFO,
-                  "{0} concurrent games in progress.",
-                  updateStatsAndGetConcurrentGames());
-              Game game = new Game(3, false, playerX, playerO);
-              game.play();
-              game.close();
-              return game;
-            } catch (Exception e) {
-              throw new RuntimeException(e);
-            } finally {
-              concurrentGames.decrement();
-            }
-          },
-          executor);
-    }
-  }
-
-  private Supplier<Socket> clientSocket(ServerSocket serverSocket) {
-    return () -> {
-      try {
-        return serverSocket.accept();
-      } catch (IOException e) {
-        throw new RuntimeException(e);
-      }
-    };
+    log.log(Level.INFO, "Waiting for players to connect...");
+    Socket clientSocket1 = serverSocket.accept();
+    Socket clientSocket2 = serverSocket.accept();
+    // run game asynchronously
+    return CompletableFuture.supplyAsync(
+        () -> {
+          try (var playerX = new PlayerNode.Remote("X", new TcpTransportServer(clientSocket1));
+              var playerO = new PlayerNode.Remote("O", new TcpTransportServer(clientSocket2))) {
+            log.log(
+                Level.INFO,
+                "{0} concurrent games in progress.",
+                updateStatsAndGetConcurrentGames());
+            Game game = new Game(3, false, playerX, playerO);
+            game.play();
+            return game;
+          } catch (Exception e) {
+            throw new CompletionException(e);
+          } finally {
+            concurrentGames.decrement();
+          }
+        },
+        executor);
   }
 
   private long updateStatsAndGetConcurrentGames() {

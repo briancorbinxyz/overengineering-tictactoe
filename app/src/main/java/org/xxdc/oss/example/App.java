@@ -17,6 +17,26 @@ public class App {
 
   private static final Logger log = System.getLogger(App.class.getName());
 
+  private final HumanPlayer human;
+
+  /** The app, its human player typing at the console or standard input. */
+  public App() {
+    this(new HumanPlayer());
+  }
+
+  /**
+   * The app, its human player reading moves from the given input.
+   *
+   * @param input where the human player's moves come from
+   */
+  public App(HumanPlayer.Input input) {
+    this(new HumanPlayer(input));
+  }
+
+  private App(HumanPlayer human) {
+    this.human = human;
+  }
+
   /**
    * Runs the game with deefault settings and commentary.
    *
@@ -91,7 +111,7 @@ public class App {
     return new Game(
         3,
         false,
-        new PlayerNode.Local<>("X", new HumanPlayer()),
+        new PlayerNode.Local<>("X", human),
         new PlayerNode.Local<>("O", new BotPlayer(BotStrategy.ALPHABETA)));
   }
 }
