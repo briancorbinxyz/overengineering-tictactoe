@@ -61,6 +61,9 @@ public class NativeBoardPropertiesTest {
   @Test
   public void nativeBoardsAnswerAsLocalOnesDo() {
     forAll(plays())
+        // The native board's hasWinnableChain and chainLength were the interface's defaults
+        .example(new Play(3, 3, 8, List.of(0, 0, 0, 1, 0, 0, 1, 0, 0)))
+        .example(new Play(4, 2, 0, List.of(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)))
         .tries(200)
         .id("native-as-local")
         .check(
@@ -86,6 +89,8 @@ public class NativeBoardPropertiesTest {
   @Test
   public void aTakenCellCannotBeTakenAgain() {
     forAll(plays(), integers().atLeast(0).atMost(24))
+        // A board the native withMove returned took any cell, taken or not
+        .example(new Play(3, 2, 1, List.of(0, 0, 0, 0, 0, 0, 0, 0, 0)), 0)
         .tries(300)
         .id("native-no-overwrite")
         .check(

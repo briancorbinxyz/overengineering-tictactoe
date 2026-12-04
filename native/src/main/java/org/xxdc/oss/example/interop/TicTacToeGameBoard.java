@@ -16,6 +16,8 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.xxdc.oss.example.GameBoard;
+import org.xxdc.oss.example.GameBoardLocalImpl;
+import org.xxdc.oss.example.InvalidMoveException;
 import org.xxdc.oss.example.PlayerIds;
 
 /**
@@ -142,7 +144,17 @@ class TicTacToeGameBoard implements GameBoard {
   }
 
   @Override
+  public boolean hasWinnableChain() {
+    // The Rust board has no such function: ask a local board with the same cells
+    return new GameBoardLocalImpl(dimension(), chainLength(), content()).hasWinnableChain();
+  }
+
+  @Override
   public GameBoard withMove(String playerMarker, int location) {
+    // Checked here, not only by GameBoardNativeImpl: the boards this returns are moved on too
+    if (!isValidMove(location)) {
+      throw new InvalidMoveException("Invalid move: " + playerMarker + "@" + location);
+    }
     if (!playerMarkerToId.containsKey(playerMarker)) {
       int id = playerIds.getNextIdAndIncrement();
       playerMarkerToId.put(playerMarker, id);
