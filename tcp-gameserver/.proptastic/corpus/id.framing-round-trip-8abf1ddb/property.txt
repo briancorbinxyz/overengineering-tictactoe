@@ -1,0 +1,3 @@
+key=id.framing-round-trip
+domain=7a670b9655d83702
+shape=lists(bytes[0,100])[0,5]
