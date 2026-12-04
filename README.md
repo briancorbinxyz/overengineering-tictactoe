@@ -53,8 +53,9 @@ https://openjdk.org/projects/jdk/25/
 
 https://openjdk.org/projects/jdk/24/
 
-- **JEP496**:   Quantum-Resistant Module-Lattice-Based Key Encapsulation Mechanism (See: [KyberKEMSpi.java](tcp-gameserver/src/main/java/org/xxdc/oss/example/security/KyberKEMSpi.java), [SecureConnectionTest.java](tcp-gameserver/src/test/java/org/xxdc/oss/example/security/SecureConnectionTest.java))
-  - Implements ML-KEM via JCE SPI and uses BouncyCastle PQC; tests establish secure client/server handshake.
+- **JEP496**:   Quantum-Resistant Module-Lattice-Based Key Encapsulation Mechanism (See: [SecureKyberServer.java](tcp-gameserver/src/main/java/org/xxdc/oss/example/transport/SecureKyberServer.java), [SecureKyberClient.java](tcp-gameserver/src/main/java/org/xxdc/oss/example/transport/SecureKyberClient.java), [SecureKyberTest.java](tcp-gameserver/src/test/java/org/xxdc/oss/example/transport/SecureKyberTest.java))
+  - The game's key exchange uses the JDK's own `ML-KEM-1024`, with no third-party provider.
+  - The JDK 21-era Kyber provider built on Bouncy Castle (JEP 452's `KEMSpi`) lives on as a worked example in [kem-provider-example](kem-provider-example/), outside the published modules (See: [KyberKEMSpi.java](kem-provider-example/src/main/java/org/xxdc/oss/example/security/KyberKEMSpi.java), [KyberKEMSpiContractTest.java](kem-provider-example/src/test/java/org/xxdc/oss/example/security/KyberKEMSpiContractTest.java)).
 - **JEP485**:   Stream Gatherers (See: [Analyzers.java](api/src/main/java/org/xxdc/oss/example/analysis/Analyzers.java), [StrategicTurningPoint.java](api/src/main/java/org/xxdc/oss/example/analysis/StrategicTurningPoint.java))
   - Custom `Gatherer` discovers strategic turning points while streaming `GameState` history.
 - **JEP483**:   Ahead-of-Time Class Loading & Linking (See: [app/scripts/](app/scripts/), e.g., [1_aot_record.sh](app/scripts/1_aot_record.sh), [2_aot_create.sh](app/scripts/2_aot_create.sh), [3a_aot_run.sh](app/scripts/3a_aot_run.sh))
@@ -92,7 +93,7 @@ https://openjdk.org/projects/jdk/21/
   - Uses a `switch` with type patterns to handle root causes (e.g., `SocketTimeoutException`).
 - **JEP444**:	Virtual Threads (See: [GameServer.java](tcp-gameserver/src/main/java/org/xxdc/oss/example/GameServer.java))
   - Handles many concurrent games using `Thread.ofVirtual()` and `Executors.newThreadPerTaskExecutor`.
-- **JEP452**:	Key Encapsulation Mechanism API (See: [KyberKEMSpi.java](tcp-gameserver/src/main/java/org/xxdc/oss/example/security/KyberKEMSpi.java))
+- **JEP452**:	Key Encapsulation Mechanism API (See: [KyberKEMSpi.java](kem-provider-example/src/main/java/org/xxdc/oss/example/security/KyberKEMSpi.java))
   - Implements the JCE KEM SPI to integrate ML-KEM with the standard crypto API.
 
 https://openjdk.org/projects/jdk/20/

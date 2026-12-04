@@ -13,10 +13,6 @@ plugins {
 group = "org.xxdc.oss.example"
 
 dependencies {
-    // JDK21: KEM SPI (Third-Party)
-    // https://central.sonatype.com/artifact/org.bouncycastle/bcprov-jdk18on
-    // -> JDK API -> Bouncycastle
-    implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
     implementation(project(":api"))
 
     // JDK9: Platform Logging (Third-Party)
