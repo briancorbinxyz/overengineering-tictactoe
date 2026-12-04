@@ -1,0 +1,3 @@
+key=id.context-holds-entries
+domain=a6a2577f07ad19b9
+shape=strings[0,100],maps(strings[0,100],strings[0,100])[0,100],strings[0,100]

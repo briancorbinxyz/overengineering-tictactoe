@@ -1,0 +1,63 @@
+package org.xxdc.oss.example.commentary;
+
+import static io.proptastic.Proptastic.domain;
+import static io.proptastic.Proptastic.elements;
+import static io.proptastic.Proptastic.forAll;
+import static io.proptastic.Proptastic.integers;
+import static io.proptastic.Proptastic.oneOf;
+import static org.testng.Assert.assertFalse;
+import static org.testng.Assert.assertTrue;
+
+import io.proptastic.Domain;
+import java.util.List;
+import org.testng.annotations.Test;
+import org.xxdc.oss.example.Boards;
+import org.xxdc.oss.example.GameState;
+import org.xxdc.oss.example.analysis.StrategicTurningPoint;
+import org.xxdc.oss.example.analysis.StrategicTurningPoint.CenterSquareControl;
+import org.xxdc.oss.example.analysis.StrategicTurningPoint.GameWon;
+import org.xxdc.oss.example.analysis.StrategicTurningPoint.ImmediateLossPrevention;
+
+/** Every persona comments on every kind of turning point, naming who made it. */
+public class CommentaryPersonaPropertiesTest {
+
+  private static final List<CommentaryPersona> PERSONAS =
+      List.of(
+          new DefaultAckCommentaryPersona(),
+          new DefaultLiveCommentaryPersona(),
+          new DefaultPostAnalysisCommentaryPersona(),
+          new EsportsLiveCommentaryPersona(),
+          new EsportsPostAnalysisCommentaryPersona());
+
+  private interface Make {
+    StrategicTurningPoint of(String player, GameState state, int move);
+  }
+
+  private static Domain<StrategicTurningPoint> turningPoints(Make make) {
+    return domain(
+        source -> {
+          String player = source.draw(elements("X", "O"));
+          GameState state = source.draw(elements(Boards.REACHABLE_3X3));
+          int move = source.draw(integers().atLeast(1).atMost(9));
+          return make.of(player, state, move);
+        });
+  }
+
+  @Test
+  public void everyPersonaNamesThePlayer() {
+    forAll(
+            elements(PERSONAS).writtenAs(p -> "new " + p.getClass().getSimpleName() + "()"),
+            oneOf(
+                turningPoints(GameWon::new),
+                turningPoints(CenterSquareControl::new),
+                turningPoints(ImmediateLossPrevention::new)))
+        .tries(300)
+        .id("personas-name-the-player")
+        .check(
+            (persona, point) -> {
+              String comment = persona.comment(point);
+              assertFalse(comment.isBlank());
+              assertTrue(comment.contains(point.playerMarker()), comment);
+            });
+  }
+}
