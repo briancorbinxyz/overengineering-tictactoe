@@ -12,4 +12,10 @@ public class DefaultAckCommentaryPersona implements CommentaryPersona {
     return "Strategic turning point by %s after move %s"
         .formatted(turningPoint.playerMarker(), turningPoint.moveNumber());
   }
+
+  /** The persona's name, the same in every run. */
+  @Override
+  public String toString() {
+    return "DefaultAckCommentaryPersona";
+  }
 }

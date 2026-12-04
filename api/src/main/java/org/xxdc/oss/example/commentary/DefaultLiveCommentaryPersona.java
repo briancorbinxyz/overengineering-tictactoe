@@ -19,4 +19,10 @@ public class DefaultLiveCommentaryPersona implements CommentaryPersona {
               .formatted(turningPoint.playerMarker());
     };
   }
+
+  /** The persona's name, the same in every run. */
+  @Override
+  public String toString() {
+    return "DefaultLiveCommentaryPersona";
+  }
 }

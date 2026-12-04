@@ -1,3 +1,3 @@
 key=id.personas-name-the-player
-domain=0efd4449e56c5a75
-shape=elements(5:ff5a157),oneOf(domain(source),domain(source),domain(source))
+domain=8f4d6778a7671d54
+shape=elements(5:d86eb2db),oneOf(domain(source),domain(source),domain(source))
