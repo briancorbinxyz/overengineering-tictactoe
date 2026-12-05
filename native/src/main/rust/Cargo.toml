@@ -1,6 +1,6 @@
 [package]
 name = "xxdc-oss-tictactoe"
-version = "1.0.0"
+version = "4.0.0"
 authors = ["Brian Corbin <mail@briancorbin.xyz>"]
 edition = "2021"
 description = "A tic-tac-toe game library written in rust built for FFI."
