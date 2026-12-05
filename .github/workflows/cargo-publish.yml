@@ -1,0 +1,56 @@
+# Publishes the native crate (native/src/main/rust) to crates.io when a release is created.
+#
+# No token is stored anywhere: crates.io trusts this workflow (trusted publishing), and
+# crates-io-auth-action trades the job's GitHub OIDC token for a crates.io token that lasts 30
+# minutes and is revoked when the job ends. On crates.io, the crate's Settings > Trusted
+# Publishing must name this repository, this file (cargo-publish.yml) and the PROD environment.
+#
+# A version already on crates.io is skipped, not an error: bump `version` in Cargo.toml to
+# publish a new one. Actions are pinned to a commit: a tag can be moved.
+name: Cargo Publish (crates.io)
+
+on:
+  release:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: PROD
+    permissions:
+      contents: read
+      id-token: write # for the OIDC token crates.io trades for a publish token
+    defaults:
+      run:
+        working-directory: native/src/main/rust
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Is this version new?
+        id: version
+        run: |
+          name=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].name')
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+          code=$(curl -s -o /dev/null -w '%{http_code}' -A "$GITHUB_REPOSITORY (cargo-publish.yml)" \
+            "https://crates.io/api/v1/crates/$name/$version")
+          case $code in
+            200) echo "::notice::$name $version is already on crates.io; bump version in Cargo.toml to publish"
+                 echo "publish=false" >> "$GITHUB_OUTPUT" ;;
+            404) echo "publish=true" >> "$GITHUB_OUTPUT" ;;
+            *)   echo "::error::crates.io answered $code for $name $version"; exit 1 ;;
+          esac
+
+      - name: Get a crates.io token
+        if: steps.version.outputs.publish == 'true'
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
+      - name: Publish
+        if: steps.version.outputs.publish == 'true'
+        run: cargo publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

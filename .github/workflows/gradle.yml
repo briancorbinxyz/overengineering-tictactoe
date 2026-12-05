@@ -15,7 +15,8 @@ on:
 
 jobs:
   build:
-    environment: prod
+    # No environment: CI never publishes or signs (skipSigning below), and PROD only lets v*
+    # tags deploy, so a push or a pull request couldn't run in it.
     runs-on: ubuntu-latest
     permissions:
       contents: read
