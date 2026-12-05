@@ -58,8 +58,12 @@ jobs:
       working-directory: api/models/lean
       run: lake build
 
+    # The build only tests; the publish step below signs. Without this the build refuses to
+    # configure, as no signing key is set for it.
     - name: Build with Gradle
       run: ./gradlew build
+      env:
+        ORG_GRADLE_PROJECT_skipSigning: 'true'
 
     # The USERNAME and TOKEN need to correspond to the credentials environment variables used in
     # the publishing section of your build.gradle
