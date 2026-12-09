@@ -1,0 +1,3 @@
+key=id.native-full-when-none-empty
+domain=8402a5b65ed5d4fa
+shape=proptastic::domains::combinators::Tuple<(proptastic::domains::integers::Integers<u32>, proptastic::domains::collections::Lists<proptastic::domains::integers::Integers<u32>>)>

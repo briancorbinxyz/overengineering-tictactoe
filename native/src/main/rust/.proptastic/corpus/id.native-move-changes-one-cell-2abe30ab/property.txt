@@ -1,0 +1,3 @@
+key=id.native-move-changes-one-cell
+domain=c74809e6d8e3f353
+shape=proptastic::domains::combinators::Tuple<(proptastic::domains::integers::Integers<u32>, proptastic::domains::collections::Lists<proptastic::domains::integers::Integers<u32>>, proptastic::domains::integers::Integers<u32>, proptastic::domains::integers::Integers<u32>)>

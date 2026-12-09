@@ -13,3 +13,6 @@ include = ["tictactoe/**/*.rs"]
 [lib]
 path = "tictactoe/lib.rs"
 crate-type = ["cdylib"]
+
+[dev-dependencies]
+proptastic = "1.1.0"
