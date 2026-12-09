@@ -243,12 +243,11 @@ class TicTacToeGameBoard implements GameBoard {
     newGameBoard =
         libTicTacToe
             .find("new_game_board")
-            .map(
-                m ->
-                    linker.downcallHandle(
-                        m,
-                        FunctionDescriptor.of(
-                            ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT)))
+            .map(m ->
+                linker.downcallHandle(
+                    m,
+                    FunctionDescriptor.of(
+                        ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT)))
             .orElseThrow(
                 () -> new IllegalArgumentException("Unable to find method 'new_game_board'"));
     freeGameBoard =
@@ -260,66 +259,56 @@ class TicTacToeGameBoard implements GameBoard {
     getDimension =
         libTicTacToe
             .find("get_game_board_dimension")
-            .map(
-                m ->
-                    linker.downcallHandle(
-                        m, FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS)))
-            .orElseThrow(
-                () ->
-                    new IllegalArgumentException(
-                        "Unable to find method" + " 'get_game_board_dimension'"));
+            .map(m ->
+                linker.downcallHandle(
+                    m, FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS)))
+            .orElseThrow(() ->
+                new IllegalArgumentException(
+                    "Unable to find method" + " 'get_game_board_dimension'"));
     withMove =
         libTicTacToe
             .find("get_game_board_with_value_at_index")
-            .map(
-                m ->
-                    linker.downcallHandle(
-                        m,
-                        FunctionDescriptor.of(
-                            ValueLayout.ADDRESS,
-                            ValueLayout.ADDRESS,
-                            ValueLayout.JAVA_INT,
-                            ValueLayout.JAVA_INT)))
-            .orElseThrow(
-                () ->
-                    new IllegalArgumentException(
-                        "Unable to find method" + " 'get_game_board_with_value_at_index'"));
+            .map(m ->
+                linker.downcallHandle(
+                    m,
+                    FunctionDescriptor.of(
+                        ValueLayout.ADDRESS,
+                        ValueLayout.ADDRESS,
+                        ValueLayout.JAVA_INT,
+                        ValueLayout.JAVA_INT)))
+            .orElseThrow(() ->
+                new IllegalArgumentException(
+                    "Unable to find method" + " 'get_game_board_with_value_at_index'"));
     getValueAtIndex =
         libTicTacToe
             .find("get_game_board_value_at_index")
-            .map(
-                m ->
-                    linker.downcallHandle(
-                        m,
-                        FunctionDescriptor.of(
-                            ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT)))
-            .orElseThrow(
-                () ->
-                    new IllegalArgumentException(
-                        "Unable to find method" + " 'get_game_board_value_at_index'"));
+            .map(m ->
+                linker.downcallHandle(
+                    m,
+                    FunctionDescriptor.of(
+                        ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT)))
+            .orElseThrow(() ->
+                new IllegalArgumentException(
+                    "Unable to find method" + " 'get_game_board_value_at_index'"));
     getGameBoardIsFull =
         libTicTacToe
             .find("get_game_board_is_full")
-            .map(
-                m ->
-                    linker.downcallHandle(
-                        m, FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, ValueLayout.ADDRESS)))
-            .orElseThrow(
-                () ->
-                    new IllegalArgumentException("Unable to find method 'get_game_board_is_full'"));
+            .map(m ->
+                linker.downcallHandle(
+                    m, FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, ValueLayout.ADDRESS)))
+            .orElseThrow(() ->
+                new IllegalArgumentException("Unable to find method 'get_game_board_is_full'"));
     getGameBoardHasChain =
         libTicTacToe
             .find("get_game_board_has_chain")
-            .map(
-                m ->
-                    linker.downcallHandle(
-                        m,
-                        FunctionDescriptor.of(
-                            ValueLayout.JAVA_BOOLEAN, ValueLayout.ADDRESS, ValueLayout.JAVA_INT)))
-            .orElseThrow(
-                () ->
-                    new IllegalArgumentException(
-                        "Unable to find method" + " 'get_game_board_has_chain'"));
+            .map(m ->
+                linker.downcallHandle(
+                    m,
+                    FunctionDescriptor.of(
+                        ValueLayout.JAVA_BOOLEAN, ValueLayout.ADDRESS, ValueLayout.JAVA_INT)))
+            .orElseThrow(() ->
+                new IllegalArgumentException(
+                    "Unable to find method" + " 'get_game_board_has_chain'"));
   }
 
   private MemorySegment newGameBoard(int dimension, int chainLength) {

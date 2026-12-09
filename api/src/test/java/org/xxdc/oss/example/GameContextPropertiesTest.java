@@ -17,17 +17,14 @@ public class GameContextPropertiesTest {
     forAll(strings(), maps(strings(), strings()), strings())
         .tries(200)
         .id("context-holds-entries")
-        .check(
-            (id, entries, nullKey) -> {
-              var built =
-                  new GameContext.Builder().id(id).putAll(entries).put(nullKey, null).build();
-              var expected = new HashMap<>(entries);
-              expected.put(nullKey, "");
-              assertEquals(built.id(), id);
-              assertEquals(built.metadata(), expected);
-              assertThrows(
-                  UnsupportedOperationException.class, () -> built.metadata().put("k", "v"));
-            });
+        .check((id, entries, nullKey) -> {
+          var built = new GameContext.Builder().id(id).putAll(entries).put(nullKey, null).build();
+          var expected = new HashMap<>(entries);
+          expected.put(nullKey, "");
+          assertEquals(built.id(), id);
+          assertEquals(built.metadata(), expected);
+          assertThrows(UnsupportedOperationException.class, () -> built.metadata().put("k", "v"));
+        });
   }
 
   @Test

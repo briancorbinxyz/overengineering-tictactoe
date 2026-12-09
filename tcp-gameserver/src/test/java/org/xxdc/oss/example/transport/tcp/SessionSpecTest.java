@@ -61,16 +61,15 @@ public class SessionSpecTest {
     Client() {
       thread =
           Thread.ofVirtual()
-              .start(
-                  () -> {
-                    try {
-                      new TcpTransportClient<>(this, new BotPlayer()).run();
-                    } catch (Throwable e) {
-                      stopped = e;
-                    } finally {
-                      finished = true;
-                    }
-                  });
+              .start(() -> {
+                try {
+                  new TcpTransportClient<>(this, new BotPlayer()).run();
+                } catch (Throwable e) {
+                  stopped = e;
+                } finally {
+                  finished = true;
+                }
+              });
       settle(0);
     }
 

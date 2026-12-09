@@ -170,43 +170,42 @@ public class Game implements Serializable, AutoCloseable {
    */
   public void playWithAction(Consumer<Game> postMoveAction) {
     ScopedValue.where(gameContext, newGameContext())
-        .run(
-            () -> {
-              try {
-                GamePersistence persistence = new GamePersistence();
-                File persistenceDir = gameFileDirectory();
-                GameState state = currentGameState();
-                PlayerNode currentPlayer = playerNodes.byIndex(state.currentPlayerIndex());
-                Optional<String> winningPlayer = checkWon(state);
+        .run(() -> {
+          try {
+            GamePersistence persistence = new GamePersistence();
+            File persistenceDir = gameFileDirectory();
+            GameState state = currentGameState();
+            PlayerNode currentPlayer = playerNodes.byIndex(state.currentPlayerIndex());
+            Optional<String> winningPlayer = checkWon(state);
 
-                // Print Initial Setup
-                playerNodes.render();
-                // Play ends at a win, a full board, or when no chain is left to win (a draw)
-                while (!state.isTerminal()) {
-                  renderBoard();
-                  log.log(Level.DEBUG, "Current Player: {0}", currentPlayer.playerMarker());
-                  moveNumber += 1;
-                  var newState = state.afterPlayerMoves(currentPlayer.applyAsInt(state));
-                  state = pushGameState(newState);
-                  if (persistenceEnabled && state.board() instanceof Serializable) {
-                    persistence.saveTo(gameFile(persistenceDir), this);
-                  }
-                  winningPlayer = checkWon(state);
-                  currentPlayer = playerNodes.byIndex(state.currentPlayerIndex());
-                  if (postMoveAction != null) {
-                    postMoveAction.accept(this);
-                  }
-                }
-
-                winningPlayer.ifPresentOrElse(
-                    p -> log.log(Level.INFO, "Winner: Player {0}!", p),
-                    () -> log.log(Level.INFO, "Tie Game!"));
-                renderBoard();
-                close();
-              } catch (Exception e) {
-                throw new GameServiceException("Failure whilst playing game: " + e.getMessage(), e);
+            // Print Initial Setup
+            playerNodes.render();
+            // Play ends at a win, a full board, or when no chain is left to win (a draw)
+            while (!state.isTerminal()) {
+              renderBoard();
+              log.log(Level.DEBUG, "Current Player: {0}", currentPlayer.playerMarker());
+              moveNumber += 1;
+              var newState = state.afterPlayerMoves(currentPlayer.applyAsInt(state));
+              state = pushGameState(newState);
+              if (persistenceEnabled && state.board() instanceof Serializable) {
+                persistence.saveTo(gameFile(persistenceDir), this);
               }
-            });
+              winningPlayer = checkWon(state);
+              currentPlayer = playerNodes.byIndex(state.currentPlayerIndex());
+              if (postMoveAction != null) {
+                postMoveAction.accept(this);
+              }
+            }
+
+            winningPlayer.ifPresentOrElse(
+                p -> log.log(Level.INFO, "Winner: Player {0}!", p),
+                () -> log.log(Level.INFO, "Tie Game!"));
+            renderBoard();
+            close();
+          } catch (Exception e) {
+            throw new GameServiceException("Failure whilst playing game: " + e.getMessage(), e);
+          }
+        });
   }
 
   private GameContext newGameContext() {

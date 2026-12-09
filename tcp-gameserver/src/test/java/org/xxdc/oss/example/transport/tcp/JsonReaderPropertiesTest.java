@@ -38,9 +38,8 @@ public class JsonReaderPropertiesTest {
     forAll(VALUES, elements("", " ", "\n\t "))
         .tries(300)
         .id("json-round-trip")
-        .check(
-            (value, space) ->
-                assertEquals(JsonReader.read(space + write(value, space) + space), read(value)));
+        .check((value, space) ->
+            assertEquals(JsonReader.read(space + write(value, space) + space), read(value)));
   }
 
   @Test
@@ -98,12 +97,11 @@ public class JsonReaderPropertiesTest {
               .collect(Collectors.joining("," + space, "[" + space, space + "]"));
       case Map<?, ?> map ->
           map.entrySet().stream()
-              .map(
-                  e ->
-                      JsonSerializable.quote((String) e.getKey())
-                          + space
-                          + ":"
-                          + write(e.getValue(), space))
+              .map(e ->
+                  JsonSerializable.quote((String) e.getKey())
+                      + space
+                      + ":"
+                      + write(e.getValue(), space))
               .collect(Collectors.joining(",", "{", "}"));
       default -> String.valueOf(value);
     };

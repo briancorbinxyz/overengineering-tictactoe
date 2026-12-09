@@ -23,18 +23,16 @@ public class GamePerformanceTest {
     ExecutorService executor =
         Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
     IntStream.range(0, 1000)
-        .forEach(
-            i ->
-                executor.submit(
-                    () -> {
-                      try {
-                        Game game = new Game(3, false, newBotPlayer("X"), newBotPlayer("O"));
-                        game.play();
-                        game.close();
-                      } catch (Exception e) {
-                        throw new RuntimeException(e);
-                      }
-                    }));
+        .forEach(i ->
+            executor.submit(() -> {
+              try {
+                Game game = new Game(3, false, newBotPlayer("X"), newBotPlayer("O"));
+                game.play();
+                game.close();
+              } catch (Exception e) {
+                throw new RuntimeException(e);
+              }
+            }));
     executor.shutdown();
     executor.awaitTermination(10, java.util.concurrent.TimeUnit.MINUTES);
   }
@@ -43,18 +41,16 @@ public class GamePerformanceTest {
   public void testGameBotPerformanceInParallelWithVirtualThreads() throws Exception {
     ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     IntStream.range(0, 1000)
-        .forEach(
-            i ->
-                executor.submit(
-                    () -> {
-                      try {
-                        Game game = new Game(3, false, newBotPlayer("X"), newBotPlayer("O"));
-                        game.play();
-                        game.close();
-                      } catch (Exception e) {
-                        throw new RuntimeException(e);
-                      }
-                    }));
+        .forEach(i ->
+            executor.submit(() -> {
+              try {
+                Game game = new Game(3, false, newBotPlayer("X"), newBotPlayer("O"));
+                game.play();
+                game.close();
+              } catch (Exception e) {
+                throw new RuntimeException(e);
+              }
+            }));
     executor.shutdown();
     executor.awaitTermination(10, java.util.concurrent.TimeUnit.MINUTES);
   }

@@ -84,20 +84,19 @@ public class BotPropertiesTest {
         .exhaustively()
         .example(PERFECT.get(2), new Position(Boards.state(3, "OX______X")))
         .id("bots-play-perfectly")
-        .check(
-            (bot, position) -> {
-              GameState state = position.state();
-              int move = bot.move(state);
-              assertTrue(
-                  Solver.bestMoves(state).contains(move),
-                  bot
-                      + " took "
-                      + move
-                      + " in "
-                      + Boards.source(state)
-                      + "; best are "
-                      + Solver.bestMoves(state));
-            });
+        .check((bot, position) -> {
+          GameState state = position.state();
+          int move = bot.move(state);
+          assertTrue(
+              Solver.bestMoves(state).contains(move),
+              bot
+                  + " took "
+                  + move
+                  + " in "
+                  + Boards.source(state)
+                  + "; best are "
+                  + Solver.bestMoves(state));
+        });
   }
 
   /** AlphaBeta only prunes what Minimax would never pick: both take the same move. */
@@ -106,11 +105,10 @@ public class BotPropertiesTest {
     forAll(STATES)
         .exhaustively()
         .id("alphabeta-is-minimax")
-        .check(
-            position ->
-                assertEquals(
-                    BotStrategy.ALPHABETA.applyAsInt(position.state()),
-                    BotStrategy.MINIMAX.applyAsInt(position.state())));
+        .check(position ->
+            assertEquals(
+                BotStrategy.ALPHABETA.applyAsInt(position.state()),
+                BotStrategy.MINIMAX.applyAsInt(position.state())));
   }
 
   /** With a win on the board, a search bot takes it. */
@@ -121,11 +119,10 @@ public class BotPropertiesTest {
     forAll(BOTS, positions(winnable))
         .exhaustively()
         .id("bots-take-a-win")
-        .check(
-            (bot, position) ->
-                assertTrue(
-                    Solver.winningMoves(position.state()).contains(bot.move(position.state())),
-                    bot + " missed it"));
+        .check((bot, position) ->
+            assertTrue(
+                Solver.winningMoves(position.state()).contains(bot.move(position.state())),
+                bot + " missed it"));
   }
 
   /** With no win, and one cell where the opponent would win next, a search bot blocks it. */
@@ -140,12 +137,11 @@ public class BotPropertiesTest {
         .exhaustively()
         .example(PERFECT.get(2), new Position(Boards.state(3, "XOXOXXO__")))
         .id("bots-block-a-loss")
-        .check(
-            (bot, position) ->
-                assertEquals(
-                    bot.move(position.state()),
-                    (int) Solver.threats(position.state()).getFirst(),
-                    bot + ""));
+        .check((bot, position) ->
+            assertEquals(
+                bot.move(position.state()),
+                (int) Solver.threats(position.state()).getFirst(),
+                bot + ""));
   }
 
   /** Two copies of a search bot, from any state, reach the result the game's value says. */
@@ -155,19 +151,18 @@ public class BotPropertiesTest {
         .exhaustively()
         .example(PERFECT.get(2), new Position(Boards.state(3, "_X_______")))
         .id("bots-reach-the-value")
-        .check(
-            (bot, position) -> {
-              GameState state = position.state();
-              GameState end = state;
-              while (!end.isTerminal()) {
-                end = end.afterPlayerMoves(bot.move(end));
-              }
-              int value = Integer.signum(Solver.value(state));
-              String mover = state.currentPlayer();
-              String other = mover.equals("X") ? "O" : "X";
-              int result = end.board().hasChain(mover) ? 1 : end.board().hasChain(other) ? -1 : 0;
-              assertEquals(result, value, "from " + Boards.source(state));
-            });
+        .check((bot, position) -> {
+          GameState state = position.state();
+          GameState end = state;
+          while (!end.isTerminal()) {
+            end = end.afterPlayerMoves(bot.move(end));
+          }
+          int value = Integer.signum(Solver.value(state));
+          String mover = state.currentPlayer();
+          String other = mover.equals("X") ? "O" : "X";
+          int result = end.board().hasChain(mover) ? 1 : end.board().hasChain(other) ? -1 : 0;
+          assertEquals(result, value, "from " + Boards.source(state));
+        });
   }
 
   /** From the empty board, two copies of a search bot draw. */
@@ -176,14 +171,13 @@ public class BotPropertiesTest {
     forAll(BOTS)
         .exhaustively()
         .id("bots-self-play-draws")
-        .check(
-            bot -> {
-              GameState end = Boards.state("_________");
-              while (!end.isTerminal()) {
-                end = end.afterPlayerMoves(bot.move(end));
-              }
-              assertTrue(!end.board().hasChain("X") && !end.board().hasChain("O"), bot + " won");
-            });
+        .check(bot -> {
+          GameState end = Boards.state("_________");
+          while (!end.isTerminal()) {
+            end = end.afterPlayerMoves(bot.move(end));
+          }
+          assertTrue(!end.board().hasChain("X") && !end.board().hasChain("O"), bot + " won");
+        });
   }
 
   /**

@@ -52,18 +52,17 @@ public class GameServerPerformanceTest {
       log.log(Level.INFO, "Accepting connections for game {0}", i);
       Socket playerOne = serverSocket.accept();
       Socket playerTwo = serverSocket.accept();
-      executor.submit(
-          () -> {
-            try (var playerX = new PlayerNode.Remote("X", new TcpTransportServer(playerOne));
-                var playerO = new PlayerNode.Remote("O", new TcpTransportServer(playerTwo))) {
-              Game game = new Game(3, false, playerX, playerO);
-              game.play();
-              game.close();
-            } catch (Exception e) {
-              System.out.println(e);
-              throw new RuntimeException(e);
-            }
-          });
+      executor.submit(() -> {
+        try (var playerX = new PlayerNode.Remote("X", new TcpTransportServer(playerOne));
+            var playerO = new PlayerNode.Remote("O", new TcpTransportServer(playerTwo))) {
+          Game game = new Game(3, false, playerX, playerO);
+          game.play();
+          game.close();
+        } catch (Exception e) {
+          System.out.println(e);
+          throw new RuntimeException(e);
+        }
+      });
     }
   }
 }

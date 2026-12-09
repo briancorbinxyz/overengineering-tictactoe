@@ -26,6 +26,7 @@ public sealed interface StrategicTurningPoint {
   PriorityLevel priorityLevel();
 
   /// A strategic turning point where the player has control of the center square.
+  ///
   /// @param playerMarker the player marker for the player who made the strategic move
   /// @param gameState the game state at the strategic turning point
   /// @param moveNumber the move number at the strategic turning point
@@ -38,6 +39,7 @@ public sealed interface StrategicTurningPoint {
   }
 
   /// A strategic turning point where the player has prevented an immediate loss.
+  ///
   /// @param playerMarker the player marker for the player who made the strategic move
   /// @param gameState the game state at the strategic turning point
   /// @param moveNumber the move number at the strategic turning point
@@ -50,6 +52,7 @@ public sealed interface StrategicTurningPoint {
   }
 
   /// A strategic turning point where the player has won the game.
+  ///
   /// @param playerMarker the player marker for the player who made the strategic move
   /// @param gameState the game state at the strategic turning point
   /// @param moveNumber the move number at the strategic turning point
@@ -62,6 +65,7 @@ public sealed interface StrategicTurningPoint {
   }
 
   /// Check for a strategic turning point where the player has control of the center square.
+  ///
   /// @param prevGameState the game state before the strategic move
   /// @param gameState the game state after the strategic move
   /// @return true if the strategic turning point is a center square control
@@ -84,6 +88,7 @@ public sealed interface StrategicTurningPoint {
   }
 
   /// Check for a strategic turning point where the player is about to lose.
+  ///
   /// @param prevGameState the game state before the strategic move
   /// @param gameState the game state after the strategic move
   /// @return true if the player is about to lose, false otherwise
@@ -102,8 +107,9 @@ public sealed interface StrategicTurningPoint {
   }
 
   /// Check for a strategic turning point where the player has won the game.
-  /// @param gameState the game state after the strategic move
-  /// return true if the player has won the game, false otherwise
+  ///
+  /// @param gameState the game state after the strategic move return true if the player has won the
+  ///   game, false otherwise
   static boolean moveWinsGame(GameState gameState) {
     return gameState.lastPlayerHasChain();
   }

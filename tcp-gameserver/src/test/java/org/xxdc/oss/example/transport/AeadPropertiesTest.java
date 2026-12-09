@@ -99,11 +99,10 @@ public class AeadPropertiesTest {
     forAll(strings())
         .tries(200)
         .id("aead-frame-length")
-        .check(
-            message ->
-                assertEquals(
-                    frame(wire(message)).length,
-                    12 + message.getBytes(StandardCharsets.UTF_8).length + 16));
+        .check(message ->
+            assertEquals(
+                frame(wire(message)).length,
+                12 + message.getBytes(StandardCharsets.UTF_8).length + 16));
   }
 
   /** The same message sent twice is encrypted differently: each under a fresh IV. */
@@ -112,13 +111,12 @@ public class AeadPropertiesTest {
     forAll(strings())
         .tries(100)
         .id("aead-fresh-iv")
-        .check(
-            message -> {
-              var receiver = reading(wire(message, message));
-              assertNotEquals(frame(wire(message)), frame(wire(message)));
-              assertEquals(receiver.receiveMessage(), message);
-              assertEquals(receiver.receiveMessage(), message);
-            });
+        .check(message -> {
+          var receiver = reading(wire(message, message));
+          assertNotEquals(frame(wire(message)), frame(wire(message)));
+          assertEquals(receiver.receiveMessage(), message);
+          assertEquals(receiver.receiveMessage(), message);
+        });
   }
 
   /** Any one bit flipped anywhere in a frame, and it is refused, never read as something else. */
@@ -129,13 +127,12 @@ public class AeadPropertiesTest {
         .example("", 0)
         .tries(300)
         .id("aead-damaged-frame")
-        .check(
-            (message, bit) -> {
-              byte[] frame = frame(wire(message));
-              int at = bit % (frame.length * 8);
-              frame[at / 8] ^= (byte) (1 << (at % 8));
-              assertThrows(IOException.class, () -> reading(framed(frame)).receiveMessage());
-            });
+        .check((message, bit) -> {
+          byte[] frame = frame(wire(message));
+          int at = bit % (frame.length * 8);
+          frame[at / 8] ^= (byte) (1 << (at % 8));
+          assertThrows(IOException.class, () -> reading(framed(frame)).receiveMessage());
+        });
   }
 
   /** Any bytes as a frame, too short or not, are refused. */
@@ -146,8 +143,7 @@ public class AeadPropertiesTest {
         .example(new byte[0])
         .tries(300)
         .id("aead-any-frame")
-        .check(
-            frame ->
-                assertThrows(IOException.class, () -> reading(framed(frame)).receiveMessage()));
+        .check(frame ->
+            assertThrows(IOException.class, () -> reading(framed(frame)).receiveMessage()));
   }
 }

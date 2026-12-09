@@ -86,13 +86,12 @@ public class ParanoidPropertiesTest {
 
   static Domain<Position> positions(List<GameState> states) {
     return elements(states.stream().map(Position::new).toList())
-        .writtenAs(
-            p ->
-                "Position.of(\""
-                    + Boards.cells(p.state.board())
-                    + "\", \""
-                    + String.join("", p.state.playerMarkers())
-                    + "\")");
+        .writtenAs(p ->
+            "Position.of(\""
+                + Boards.cells(p.state.board())
+                + "\", \""
+                + String.join("", p.state.playerMarkers())
+                + "\")");
   }
 
   static Domain<Position> both() {
@@ -107,13 +106,12 @@ public class ParanoidPropertiesTest {
     forAll(both())
         .exhaustively()
         .id("paranoid-two-team")
-        .check(
-            position -> {
-              GameState state = position.state;
-              int move = new Paranoid(state).bestMove();
-              List<Integer> best = TwoTeam.bestMoves(state);
-              assertTrue(best.contains(move), "took " + move + "; best are " + best);
-            });
+        .check(position -> {
+          GameState state = position.state;
+          int move = new Paranoid(state).bestMove();
+          List<Integer> best = TwoTeam.bestMoves(state);
+          assertTrue(best.contains(move), "took " + move + "; best are " + best);
+        });
   }
 
   /**
@@ -127,20 +125,19 @@ public class ParanoidPropertiesTest {
         .example(Position.of("XOX______", "XO"), 3)
         .exhaustively()
         .id("paranoid-depth-limit")
-        .check(
-            (position, maxDepth) -> {
-              GameState state = position.state;
-              var config = BotStrategyConfig.newBuilder().maxDepth(maxDepth).build();
-              int move = new Paranoid(state, config).bestMove();
-              boolean someMoveSurvives =
-                  state.board().availableMoves().stream()
-                      .anyMatch(m -> !TwoTeam.lostWithin(state, m, maxDepth));
-              if (someMoveSurvives) {
-                assertFalse(
-                    TwoTeam.lostWithin(state, move, maxDepth),
-                    "took " + move + ", a loss within " + maxDepth + " moves");
-              }
-            });
+        .check((position, maxDepth) -> {
+          GameState state = position.state;
+          var config = BotStrategyConfig.newBuilder().maxDepth(maxDepth).build();
+          int move = new Paranoid(state, config).bestMove();
+          boolean someMoveSurvives =
+              state.board().availableMoves().stream()
+                  .anyMatch(m -> !TwoTeam.lostWithin(state, m, maxDepth));
+          if (someMoveSurvives) {
+            assertFalse(
+                TwoTeam.lostWithin(state, move, maxDepth),
+                "took " + move + ", a loss within " + maxDepth + " moves");
+          }
+        });
   }
 
   /**
@@ -242,11 +239,10 @@ public class ParanoidPropertiesTest {
     forAll(both())
         .exhaustively()
         .id("paranoid-pruned-is-unpruned")
-        .check(
-            position ->
-                org.testng.Assert.assertEquals(
-                    new Paranoid(position.state).bestMove(),
-                    Paranoid.unpruned(position.state, BotStrategyConfig.empty()).bestMove()));
+        .check(position ->
+            org.testng.Assert.assertEquals(
+                new Paranoid(position.state).bestMove(),
+                Paranoid.unpruned(position.state, BotStrategyConfig.empty()).bestMove()));
   }
 
   /** The same on 4×4, three in a row, three players, searched four moves deep. */
@@ -256,30 +252,28 @@ public class ParanoidPropertiesTest {
     forAll(fourByFour())
         .tries(100)
         .id("paranoid-pruned-is-unpruned-4x4")
-        .check(
-            position ->
-                org.testng.Assert.assertEquals(
-                    new Paranoid(position.state, config).bestMove(),
-                    Paranoid.unpruned(position.state, config).bestMove()));
+        .check(position ->
+            org.testng.Assert.assertEquals(
+                new Paranoid(position.state, config).bestMove(),
+                Paranoid.unpruned(position.state, config).bestMove()));
   }
 
   /** States three players reach on 4×4, three in a row, by random legal play. */
   static Domain<Position> fourByFour() {
-    return io.proptastic.Proptastic.domain(
-        source -> {
-          GameState state = new GameState(GameBoard.withDimension(4, 3), THREE, 0);
-          int moves = source.draw(integers().atLeast(0).atMost(12));
-          for (int i = 0; i < moves && !state.isTerminal(); i++) {
-            List<Integer> open = state.board().availableMoves();
-            state =
-                state.afterPlayerMoves(
-                    open.get(source.draw(integers().atLeast(0).atMost(open.size() - 1))));
-          }
-          if (state.isTerminal()) {
-            // a finished game has no move to choose: step back to the state before it
-            state = new GameState(GameBoard.withDimension(4, 3), THREE, 0);
-          }
-          return new Position(state);
-        });
+    return io.proptastic.Proptastic.domain(source -> {
+      GameState state = new GameState(GameBoard.withDimension(4, 3), THREE, 0);
+      int moves = source.draw(integers().atLeast(0).atMost(12));
+      for (int i = 0; i < moves && !state.isTerminal(); i++) {
+        List<Integer> open = state.board().availableMoves();
+        state =
+            state.afterPlayerMoves(
+                open.get(source.draw(integers().atLeast(0).atMost(open.size() - 1))));
+      }
+      if (state.isTerminal()) {
+        // a finished game has no move to choose: step back to the state before it
+        state = new GameState(GameBoard.withDimension(4, 3), THREE, 0);
+      }
+      return new Position(state);
+    });
   }
 }

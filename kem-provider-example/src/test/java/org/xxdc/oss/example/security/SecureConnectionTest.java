@@ -82,13 +82,12 @@ public class SecureConnectionTest {
       log.log(Level.INFO, "Server accepting connections on {0}...", serverSocket);
       Future<String> server = service.submit(() -> new Server(serverSocket).call());
       Future<String> client =
-          service.submit(
-              () -> {
-                try (var clientSocket = new Socket(InetAddress.getLoopbackAddress(), port)) {
-                  log.log(Level.INFO, "Client connected on {0}...", clientSocket);
-                  return new Client(clientSocket).call();
-                }
-              });
+          service.submit(() -> {
+            try (var clientSocket = new Socket(InetAddress.getLoopbackAddress(), port)) {
+              log.log(Level.INFO, "Client connected on {0}...", clientSocket);
+              return new Client(clientSocket).call();
+            }
+          });
 
       // Each side's failure fails the test, and each must read the other's message, decrypted
       // with the key the KEM exchange gave it.

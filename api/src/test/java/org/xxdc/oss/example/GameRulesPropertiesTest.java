@@ -56,20 +56,18 @@ public class GameRulesPropertiesTest {
     forAll(REACHABLE, integers().atLeast(-2).atMost(10))
         .exhaustively()
         .id("valid-move-3x3")
-        .check(
-            (state, cell) -> {
-              boolean empty = cell >= 0 && cell < 9 && state.board().content()[cell] == null;
-              assertEquals(state.board().isValidMove(cell), empty);
-              assertEquals(state.board().availableMoves().contains(cell), empty);
-              for (String player : Boards.PLAYERS) {
-                boolean holds =
-                    cell >= 0 && cell < 9 && player.equals(state.board().content()[cell]);
-                assertEquals(state.board().hasPlayer(player, cell), holds, "hasPlayer " + player);
-              }
-              if (!empty) {
-                assertThrows(InvalidMoveException.class, () -> state.board().withMove("X", cell));
-              }
-            });
+        .check((state, cell) -> {
+          boolean empty = cell >= 0 && cell < 9 && state.board().content()[cell] == null;
+          assertEquals(state.board().isValidMove(cell), empty);
+          assertEquals(state.board().availableMoves().contains(cell), empty);
+          for (String player : Boards.PLAYERS) {
+            boolean holds = cell >= 0 && cell < 9 && player.equals(state.board().content()[cell]);
+            assertEquals(state.board().hasPlayer(player, cell), holds, "hasPlayer " + player);
+          }
+          if (!empty) {
+            assertThrows(InvalidMoveException.class, () -> state.board().withMove("X", cell));
+          }
+        });
   }
 
   /**
@@ -81,16 +79,15 @@ public class GameRulesPropertiesTest {
     forAll(REACHABLE)
         .exhaustively()
         .id("last-player-3x3")
-        .check(
-            state -> {
-              if (state.lastMove() < 0) {
-                assertThrows(GameServiceException.class, state::lastPlayer);
-              } else {
-                assertEquals(state.lastPlayer(), state.board().content()[state.lastMove()]);
-              }
-              GameState rebuilt = Boards.state(Boards.cells(state.board()));
-              assertThrows(GameServiceException.class, rebuilt::lastPlayer);
-            });
+        .check(state -> {
+          if (state.lastMove() < 0) {
+            assertThrows(GameServiceException.class, state::lastPlayer);
+          } else {
+            assertEquals(state.lastPlayer(), state.board().content()[state.lastMove()]);
+          }
+          GameState rebuilt = Boards.state(Boards.cells(state.board()));
+          assertThrows(GameServiceException.class, rebuilt::lastPlayer);
+        });
   }
 
   @Test
@@ -152,12 +149,11 @@ public class GameRulesPropertiesTest {
 
   /** Games on boards of the given dimensions, any chain length from 2 to the dimension. */
   static Domain<Play> plays(int fewest, int most) {
-    return domain(
-        source -> {
-          int dimension = source.draw(integers().atLeast(fewest).atMost(most));
-          int chainLength = source.draw(integers().atLeast(2).atMost(dimension));
-          return play(source, dimension, chainLength);
-        });
+    return domain(source -> {
+      int dimension = source.draw(integers().atLeast(fewest).atMost(most));
+      int chainLength = source.draw(integers().atLeast(2).atMost(dimension));
+      return play(source, dimension, chainLength);
+    });
   }
 
   /** Up to a whole game's moves, and a pick for every cell. */
@@ -183,17 +179,16 @@ public class GameRulesPropertiesTest {
     forAll(plays(3, 5))
         .tries(300)
         .id("rules-played")
-        .check(
-            play -> {
-              GameState state = play.last();
-              String outcome = outcome(state);
-              classify(true, outcome + " on " + play.dimension() + "x" + play.dimension());
-              require(5, outcome.equals("X wins"), "X wins");
-              require(5, outcome.equals("O wins"), "O wins");
-              require(1, outcome.equals("draw"), "draw");
-              require(5, outcome.equals("in play"), "in play");
-              followsTheRules(state);
-            });
+        .check(play -> {
+          GameState state = play.last();
+          String outcome = outcome(state);
+          classify(true, outcome + " on " + play.dimension() + "x" + play.dimension());
+          require(5, outcome.equals("X wins"), "X wins");
+          require(5, outcome.equals("O wins"), "O wins");
+          require(1, outcome.equals("draw"), "draw");
+          require(5, outcome.equals("in play"), "in play");
+          followsTheRules(state);
+        });
   }
 
   @Test
@@ -201,9 +196,8 @@ public class GameRulesPropertiesTest {
     forAll(plays(3, 5), any(Symmetry.class))
         .tries(300)
         .id("symmetry-played")
-        .check(
-            (play, symmetry) ->
-                assertSameOutcome(play.last().board(), symmetry.apply(play.last().board())));
+        .check((play, symmetry) ->
+            assertSameOutcome(play.last().board(), symmetry.apply(play.last().board())));
   }
 
   @Test
@@ -211,13 +205,12 @@ public class GameRulesPropertiesTest {
     forAll(plays(3, 5))
         .tries(200)
         .id("move-purity-played")
-        .check(
-            play -> {
-              List<GameState> states = play.states();
-              for (int i = 1; i < states.size(); i++) {
-                assertMoveChangesOnlyItsCell(states.get(i - 1), states.get(i).lastMove());
-              }
-            });
+        .check(play -> {
+          List<GameState> states = play.states();
+          for (int i = 1; i < states.size(); i++) {
+            assertMoveChangesOnlyItsCell(states.get(i - 1), states.get(i).lastMove());
+          }
+        });
   }
 
   /**
@@ -229,24 +222,22 @@ public class GameRulesPropertiesTest {
     forAll(fullLength(4, 5))
         .tries(400)
         .id("full-length-chains")
-        .check(
-            play -> {
-              GameState state = play.last();
-              target(Rules.longestRun(state.board()), "longest run");
-              require(
-                  2,
-                  Rules.hasChain(state.board(), "X") || Rules.hasChain(state.board(), "O"),
-                  "someone wins");
-              followsTheRules(state);
-            });
+        .check(play -> {
+          GameState state = play.last();
+          target(Rules.longestRun(state.board()), "longest run");
+          require(
+              2,
+              Rules.hasChain(state.board(), "X") || Rules.hasChain(state.board(), "O"),
+              "someone wins");
+          followsTheRules(state);
+        });
   }
 
   private static Domain<Play> fullLength(int fewest, int most) {
-    return domain(
-        source -> {
-          int dimension = source.draw(integers().atLeast(fewest).atMost(most));
-          return play(source, dimension, dimension);
-        });
+    return domain(source -> {
+      int dimension = source.draw(integers().atLeast(fewest).atMost(most));
+      return play(source, dimension, dimension);
+    });
   }
 
   /** Whole games: as {@link #plays}, never stopped early. */
@@ -263,32 +254,30 @@ public class GameRulesPropertiesTest {
         .example(new Play(4, 4, 16, List.of(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0)))
         .tries(100)
         .id("game-stops-when-over")
-        .check(
-            play -> {
-              var picks = new ArrayDeque<>(play.picks());
-              BotPlayer scripted =
-                  new BotPlayer(
-                      state -> {
-                        List<Integer> moves = state.board().availableMoves();
-                        int pick = picks.isEmpty() ? 0 : picks.poll();
-                        return moves.get(pick % moves.size());
-                      });
-              var game =
-                  new Game(
-                      play.dimension(),
-                      play.chainLength(),
-                      false,
-                      new PlayerNode.Local<>("X", scripted),
-                      new PlayerNode.Local<>("O", scripted));
-              game.play();
-              List<GameState> history = new ArrayList<>(game.history());
-              for (GameState state : history.subList(0, history.size() - 1)) {
-                assertFalse(
-                    Rules.isTerminal(state.board(), Boards.PLAYERS),
-                    "play went on after it was over at " + Boards.source(state));
-              }
-              assertTrue(Rules.isTerminal(history.getLast().board(), Boards.PLAYERS));
-            });
+        .check(play -> {
+          var picks = new ArrayDeque<>(play.picks());
+          BotPlayer scripted =
+              new BotPlayer(state -> {
+                List<Integer> moves = state.board().availableMoves();
+                int pick = picks.isEmpty() ? 0 : picks.poll();
+                return moves.get(pick % moves.size());
+              });
+          var game =
+              new Game(
+                  play.dimension(),
+                  play.chainLength(),
+                  false,
+                  new PlayerNode.Local<>("X", scripted),
+                  new PlayerNode.Local<>("O", scripted));
+          game.play();
+          List<GameState> history = new ArrayList<>(game.history());
+          for (GameState state : history.subList(0, history.size() - 1)) {
+            assertFalse(
+                Rules.isTerminal(state.board(), Boards.PLAYERS),
+                "play went on after it was over at " + Boards.source(state));
+          }
+          assertTrue(Rules.isTerminal(history.getLast().board(), Boards.PLAYERS));
+        });
   }
 
   // The checks.

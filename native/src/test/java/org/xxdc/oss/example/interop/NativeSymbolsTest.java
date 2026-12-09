@@ -42,16 +42,15 @@ public class NativeSymbolsTest {
     forAll(elements(FUNCTIONS))
         .exhaustively()
         .id("native-missing-function")
-        .check(
-            missing -> {
-              SymbolLookup without =
-                  name -> name.equals(missing) ? Optional.empty() : LIBRARY.find(name);
-              var e =
-                  expectThrows(
-                      IllegalArgumentException.class,
-                      () -> new TicTacToeGameBoard(3, 3, without, Cleaner.create()));
-              assertTrue(e.getMessage().contains(missing), e.getMessage());
-            });
+        .check(missing -> {
+          SymbolLookup without =
+              name -> name.equals(missing) ? Optional.empty() : LIBRARY.find(name);
+          var e =
+              expectThrows(
+                  IllegalArgumentException.class,
+                  () -> new TicTacToeGameBoard(3, 3, without, Cleaner.create()));
+          assertTrue(e.getMessage().contains(missing), e.getMessage());
+        });
   }
 
   static final List<MemorySegment> FREED = new ArrayList<>();

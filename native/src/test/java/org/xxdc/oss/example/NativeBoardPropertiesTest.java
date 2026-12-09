@@ -47,16 +47,15 @@ public class NativeBoardPropertiesTest {
   record Pair(GameBoard local, GameBoard nativeBoard) {}
 
   static Domain<Play> plays() {
-    return domain(
-        source -> {
-          int dimension = source.draw(integers().atLeast(3).atMost(5));
-          int chainLength = source.draw(integers().atLeast(2).atMost(dimension));
-          int cells = dimension * dimension;
-          int moves = source.draw(integers().atLeast(0).atMost(cells));
-          List<Integer> picks =
-              source.draw(lists(integers().atLeast(0).atMost(cells - 1)).ofSize(cells));
-          return new Play(dimension, chainLength, moves, picks);
-        });
+    return domain(source -> {
+      int dimension = source.draw(integers().atLeast(3).atMost(5));
+      int chainLength = source.draw(integers().atLeast(2).atMost(dimension));
+      int cells = dimension * dimension;
+      int moves = source.draw(integers().atLeast(0).atMost(cells));
+      List<Integer> picks =
+          source.draw(lists(integers().atLeast(0).atMost(cells - 1)).ofSize(cells));
+      return new Play(dimension, chainLength, moves, picks);
+    });
   }
 
   @Test
@@ -67,23 +66,22 @@ public class NativeBoardPropertiesTest {
         .example(new Play(4, 2, 0, List.of(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)))
         .tries(200)
         .id("native-as-local")
-        .check(
-            play -> {
-              Pair boards = play.last();
-              GameBoard local = boards.local();
-              GameBoard nativeBoard = boards.nativeBoard();
-              assertEquals(nativeBoard.dimension(), local.dimension());
-              assertEquals(nativeBoard.chainLength(), local.chainLength(), "chainLength");
-              assertEquals(nativeBoard.content(), local.content(), "content");
-              assertEquals(nativeBoard.availableMoves(), local.availableMoves());
-              assertEquals(nativeBoard.hasMovesAvailable(), local.hasMovesAvailable());
-              assertEquals(
-                  nativeBoard.hasWinnableChain(), local.hasWinnableChain(), "hasWinnableChain");
-              assertEquals(nativeBoard.asJsonString(), local.asJsonString(), "JSON");
-              for (String player : PLAYERS) {
-                assertEquals(nativeBoard.hasChain(player), local.hasChain(player), "hasChain");
-              }
-            });
+        .check(play -> {
+          Pair boards = play.last();
+          GameBoard local = boards.local();
+          GameBoard nativeBoard = boards.nativeBoard();
+          assertEquals(nativeBoard.dimension(), local.dimension());
+          assertEquals(nativeBoard.chainLength(), local.chainLength(), "chainLength");
+          assertEquals(nativeBoard.content(), local.content(), "content");
+          assertEquals(nativeBoard.availableMoves(), local.availableMoves());
+          assertEquals(nativeBoard.hasMovesAvailable(), local.hasMovesAvailable());
+          assertEquals(
+              nativeBoard.hasWinnableChain(), local.hasWinnableChain(), "hasWinnableChain");
+          assertEquals(nativeBoard.asJsonString(), local.asJsonString(), "JSON");
+          for (String player : PLAYERS) {
+            assertEquals(nativeBoard.hasChain(player), local.hasChain(player), "hasChain");
+          }
+        });
   }
 
   /** Any cell, on the board or off it, is valid and held alike on both boards. */
@@ -100,18 +98,16 @@ public class NativeBoardPropertiesTest {
         .example(new Play(3, 3, 9, List.of(0, 0, 0, 0, 0, 0, 0, 0, 0)), 0)
         .tries(300)
         .id("native-any-cell")
-        .check(
-            (play, cell) -> {
-              Pair boards = play.last();
-              assertEquals(
-                  boards.nativeBoard().isValidMove(cell), boards.local().isValidMove(cell));
-              for (String player : PLAYERS) {
-                assertEquals(
-                    boards.nativeBoard().hasPlayer(player, cell),
-                    boards.local().hasPlayer(player, cell),
-                    "hasPlayer " + player + " at " + cell);
-              }
-            });
+        .check((play, cell) -> {
+          Pair boards = play.last();
+          assertEquals(boards.nativeBoard().isValidMove(cell), boards.local().isValidMove(cell));
+          for (String player : PLAYERS) {
+            assertEquals(
+                boards.nativeBoard().hasPlayer(player, cell),
+                boards.local().hasPlayer(player, cell),
+                "hasPlayer " + player + " at " + cell);
+          }
+        });
   }
 
   /** A taken cell can't be taken again, however many moves the board has had. */
@@ -122,19 +118,17 @@ public class NativeBoardPropertiesTest {
         .example(new Play(3, 2, 1, List.of(0, 0, 0, 0, 0, 0, 0, 0, 0)), 0)
         .tries(300)
         .id("native-no-overwrite")
-        .check(
-            (play, pick) -> {
-              Pair boards = play.last();
-              List<Integer> taken =
-                  java.util.stream.IntStream.range(0, boards.local().content().length)
-                      .filter(i -> boards.local().content()[i] != null)
-                      .boxed()
-                      .toList();
-              io.proptastic.Proptastic.assume(!taken.isEmpty());
-              int cell = taken.get(pick % taken.size());
-              assertThrows(InvalidMoveException.class, () -> boards.local().withMove("O", cell));
-              assertThrows(
-                  InvalidMoveException.class, () -> boards.nativeBoard().withMove("O", cell));
-            });
+        .check((play, pick) -> {
+          Pair boards = play.last();
+          List<Integer> taken =
+              java.util.stream.IntStream.range(0, boards.local().content().length)
+                  .filter(i -> boards.local().content()[i] != null)
+                  .boxed()
+                  .toList();
+          io.proptastic.Proptastic.assume(!taken.isEmpty());
+          int cell = taken.get(pick % taken.size());
+          assertThrows(InvalidMoveException.class, () -> boards.local().withMove("O", cell));
+          assertThrows(InvalidMoveException.class, () -> boards.nativeBoard().withMove("O", cell));
+        });
   }
 }
