@@ -33,13 +33,12 @@ public class GameTest {
   @Test
   public void test_game_context_is_set_during_play_correctly() {
     try (Game game = new Game(3, false, newBotPlayer("X"), newBotPlayer("O"))) {
-      game.playWithAction(
-          g -> {
-            var maybeGameContext = Game.gameContext();
-            assertTrue(maybeGameContext.isPresent());
-            var gameContext = maybeGameContext.get();
-            assertEquals(gameContext.id(), game.id().toString());
-          });
+      game.playWithAction(g -> {
+        var maybeGameContext = Game.gameContext();
+        assertTrue(maybeGameContext.isPresent());
+        var gameContext = maybeGameContext.get();
+        assertEquals(gameContext.id(), game.id().toString());
+      });
     } catch (Exception e) {
       throw new AssertionError(e);
     }

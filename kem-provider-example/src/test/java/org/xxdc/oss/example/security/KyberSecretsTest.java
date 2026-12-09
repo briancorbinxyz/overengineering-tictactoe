@@ -25,19 +25,18 @@ public class KyberSecretsTest {
     forAll(integers().atLeast(0).atMost(32), integers().atLeast(0).atMost(32))
         .exhaustively()
         .id("kyber-slice-zeroes")
-        .check(
-            (from, to) -> {
-              if (from > to) {
-                return;
-              }
-              byte[] secret = new byte[32];
-              IntStream.range(0, 32).forEach(i -> secret[i] = (byte) (i + 1));
-              byte[] expected = Arrays.copyOfRange(secret, from, to);
-              var key = KyberEncapsulatorDecapsulatorSpi.slice(secret, from, to, "AES");
-              assertEquals(key.getEncoded(), expected);
-              assertEquals(key.getAlgorithm(), "AES");
-              assertEquals(secret, new byte[32], "the whole secret is zeroed");
-            });
+        .check((from, to) -> {
+          if (from > to) {
+            return;
+          }
+          byte[] secret = new byte[32];
+          IntStream.range(0, 32).forEach(i -> secret[i] = (byte) (i + 1));
+          byte[] expected = Arrays.copyOfRange(secret, from, to);
+          var key = KyberEncapsulatorDecapsulatorSpi.slice(secret, from, to, "AES");
+          assertEquals(key.getEncoded(), expected);
+          assertEquals(key.getAlgorithm(), "AES");
+          assertEquals(secret, new byte[32], "the whole secret is zeroed");
+        });
   }
 
   /**

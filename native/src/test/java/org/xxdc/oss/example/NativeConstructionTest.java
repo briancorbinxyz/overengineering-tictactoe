@@ -16,12 +16,11 @@ public class NativeConstructionTest {
         .example(0, 0)
         .exhaustively()
         .id("native-refuses-sizes")
-        .check(
-            (dimension, chainLength) ->
-                assertEquals(
-                    refused(() -> new GameBoardNativeImpl(dimension, chainLength)),
-                    refused(() -> new GameBoardLocalImpl(dimension, chainLength)),
-                    dimension + "x" + dimension + ", " + chainLength + " in a row"));
+        .check((dimension, chainLength) ->
+            assertEquals(
+                refused(() -> new GameBoardNativeImpl(dimension, chainLength)),
+                refused(() -> new GameBoardLocalImpl(dimension, chainLength)),
+                dimension + "x" + dimension + ", " + chainLength + " in a row"));
   }
 
   private static boolean refused(Runnable make) {

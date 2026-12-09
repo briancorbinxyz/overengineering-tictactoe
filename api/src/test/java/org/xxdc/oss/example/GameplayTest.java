@@ -29,16 +29,13 @@ public class GameplayTest {
         game.history().stream()
             .skip(1) // Initial State
             .gather(Gatherers.windowSliding(game.numberOfPlayers()))
-            .map(
-                states ->
-                    states.stream()
-                        .map(
-                            state ->
-                                String.format(
-                                    "%s->%s",
-                                    state.playerMarkers().get(state.lastPlayerIndex()),
-                                    state.lastMove()))
-                        .collect(Collectors.joining(",", "[", "]")))
+            .map(states ->
+                states.stream()
+                    .map(state ->
+                        String.format(
+                            "%s->%s",
+                            state.playerMarkers().get(state.lastPlayerIndex()), state.lastMove()))
+                    .collect(Collectors.joining(",", "[", "]")))
             .collect(Collectors.joining(" | "));
     log.log(Level.INFO, "Moves: {0}", moves);
   }

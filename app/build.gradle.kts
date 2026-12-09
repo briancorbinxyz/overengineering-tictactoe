@@ -5,7 +5,7 @@ import java.util.Base64
 plugins {
     // Apply the application plugin to add support for building a CLI application in Java.
     id("buildlogic.java-application-conventions")
-    id("org.graalvm.buildtools.native") version "0.10.2"
+    id("org.graalvm.buildtools.native") version "1.1.20"
     id("com.vanniktech.maven.publish")
     id("signing")
 }
@@ -23,9 +23,9 @@ dependencies {
 
     // JDK9: Platform Logging (Third-Party)
     // -> JDK API -> SLF4J -> Logback
-    runtimeOnly("ch.qos.logback:logback-classic:1.5.6")
-    runtimeOnly("org.slf4j:slf4j-api:2.0.13")
-    runtimeOnly("org.slf4j:slf4j-jdk-platform-logging:2.0.13")
+    runtimeOnly("ch.qos.logback:logback-classic:1.5.38")
+    runtimeOnly("org.slf4j:slf4j-api:2.0.20")
+    runtimeOnly("org.slf4j:slf4j-jdk-platform-logging:2.0.20")
 }
 
 // Allow GraalVM native AOT compilation

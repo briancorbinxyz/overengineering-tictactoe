@@ -70,7 +70,7 @@ public sealed interface BotStrategy
    */
   public static ToIntFunction<GameState> random(BotStrategyConfig config) {
     return (ToIntFunction<GameState> & Serializable)
-        (state) -> {
+        state -> {
           var strategy = new Random(state);
           return strategy.bestMove();
         };
@@ -86,7 +86,7 @@ public sealed interface BotStrategy
    */
   public static ToIntFunction<GameState> minimax(BotStrategyConfig config) {
     return (ToIntFunction<GameState> & Serializable)
-        (state) -> {
+        state -> {
           var strategy = new Minimax(state, config);
           return strategy.bestMove();
         };
@@ -102,7 +102,7 @@ public sealed interface BotStrategy
    */
   public static ToIntFunction<GameState> alphabeta(BotStrategyConfig config) {
     return (ToIntFunction<GameState> & Serializable)
-        (state) -> {
+        state -> {
           var alphabeta = new AlphaBeta(state, config);
           return alphabeta.bestMove();
         };
@@ -116,7 +116,7 @@ public sealed interface BotStrategy
    */
   public static ToIntFunction<GameState> maxn(BotStrategyConfig config) {
     return (ToIntFunction<GameState> & Serializable)
-        (state) -> {
+        state -> {
           var maxn = new MaxN(state, config);
           return maxn.bestMove();
         };
@@ -132,7 +132,7 @@ public sealed interface BotStrategy
    */
   public static ToIntFunction<GameState> paranoid(BotStrategyConfig config) {
     return (ToIntFunction<GameState> & Serializable)
-        (state) -> {
+        state -> {
           var paranoid = new Paranoid(state, config);
           return paranoid.bestMove();
         };
@@ -148,7 +148,7 @@ public sealed interface BotStrategy
    */
   public static ToIntFunction<GameState> mcts(BotStrategyConfig config) {
     return (ToIntFunction<GameState> & Serializable)
-        (state) -> {
+        state -> {
           var montecarlo = new MonteCarloTreeSearch(state, config);
           return montecarlo.bestMove();
         };

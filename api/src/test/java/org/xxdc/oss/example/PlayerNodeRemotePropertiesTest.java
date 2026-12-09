@@ -68,26 +68,25 @@ public class PlayerNodeRemotePropertiesTest {
             integers().atLeast(0).atMost(8))
         .tries(300)
         .id("remote-first-legal-answer")
-        .check(
-            (noise, legalPick) -> {
-              List<Integer> legal = state.board().availableMoves();
-              int move = legal.get(legalPick % legal.size());
-              var script = new java.util.ArrayList<>(noise);
-              script.add(move);
-              var client = new ScriptedClient(script);
-              try (var node = new PlayerNode.Remote("O", client)) {
-                assertEquals(client.marker, "O");
-                int expected =
-                    script.stream()
-                        .filter(a -> a != GARBAGE && state.board().isValidMove(a))
-                        .findFirst()
-                        .orElseThrow();
-                assertEquals(node.applyAsInt(state), expected);
-                assertEquals(client.sent, script.indexOf(expected) + 1, "asked once per answer");
-              } catch (Exception e) {
-                throw new AssertionError(e);
-              }
-              assertTrue(client.closed);
-            });
+        .check((noise, legalPick) -> {
+          List<Integer> legal = state.board().availableMoves();
+          int move = legal.get(legalPick % legal.size());
+          var script = new java.util.ArrayList<>(noise);
+          script.add(move);
+          var client = new ScriptedClient(script);
+          try (var node = new PlayerNode.Remote("O", client)) {
+            assertEquals(client.marker, "O");
+            int expected =
+                script.stream()
+                    .filter(a -> a != GARBAGE && state.board().isValidMove(a))
+                    .findFirst()
+                    .orElseThrow();
+            assertEquals(node.applyAsInt(state), expected);
+            assertEquals(client.sent, script.indexOf(expected) + 1, "asked once per answer");
+          } catch (Exception e) {
+            throw new AssertionError(e);
+          }
+          assertTrue(client.closed);
+        });
   }
 }

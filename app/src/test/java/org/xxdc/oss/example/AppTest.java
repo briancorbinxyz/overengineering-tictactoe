@@ -43,16 +43,15 @@ public class AppTest {
             false,
             new PlayerNode.Local<>("X", new BotPlayer(BotStrategy.RANDOM)),
             new PlayerNode.Local<>("O", new BotPlayer(BotStrategy.RANDOM)))) {
-      game.playWithAction(
-          played -> {
-            if (played.moveNumber() == 3) {
-              try {
-                persistence.saveTo(file, played);
-              } catch (Exception e) {
-                throw new AssertionError(e);
-              }
-            }
-          });
+      game.playWithAction(played -> {
+        if (played.moveNumber() == 3) {
+          try {
+            persistence.saveTo(file, played);
+          } catch (Exception e) {
+            throw new AssertionError(e);
+          }
+        }
+      });
     }
     App.main(new String[] {file.getPath()});
     Game resumed = Game.from(file);

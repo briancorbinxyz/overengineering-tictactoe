@@ -39,26 +39,25 @@ public class HumanPlayerPropertiesTest {
         .example(List.of(""), 2)
         .tries(200)
         .id("human-first-legal-line")
-        .check(
-            (noise, legal) -> {
-              var lines = new ArrayList<>(noise);
-              lines.add(String.valueOf(legal));
-              int expected =
-                  lines.stream()
-                      .map(HumanPlayerPropertiesTest::cell)
-                      .filter(STATE.board()::isValidMove)
-                      .findFirst()
-                      .orElseThrow();
-              InputStream stdin = System.in;
-              try {
-                System.setIn(
-                    new ByteArrayInputStream(
-                        (String.join("\n", lines) + "\n").getBytes(StandardCharsets.UTF_8)));
-                assertEquals(new HumanPlayer().nextMove(STATE), expected);
-              } finally {
-                System.setIn(stdin);
-              }
-            });
+        .check((noise, legal) -> {
+          var lines = new ArrayList<>(noise);
+          lines.add(String.valueOf(legal));
+          int expected =
+              lines.stream()
+                  .map(HumanPlayerPropertiesTest::cell)
+                  .filter(STATE.board()::isValidMove)
+                  .findFirst()
+                  .orElseThrow();
+          InputStream stdin = System.in;
+          try {
+            System.setIn(
+                new ByteArrayInputStream(
+                    (String.join("\n", lines) + "\n").getBytes(StandardCharsets.UTF_8)));
+            assertEquals(new HumanPlayer().nextMove(STATE), expected);
+          } finally {
+            System.setIn(stdin);
+          }
+        });
   }
 
   private static int cell(String line) {
@@ -77,17 +76,16 @@ public class HumanPlayerPropertiesTest {
             elements(STATE.board().availableMoves()))
         .tries(100)
         .id("human-scripted-input")
-        .check(
-            (noise, legal) -> {
-              var lines = new ArrayDeque<>(noise);
-              lines.add(String.valueOf(legal));
-              int expected =
-                  lines.stream()
-                      .map(HumanPlayerPropertiesTest::cell)
-                      .filter(STATE.board()::isValidMove)
-                      .findFirst()
-                      .orElseThrow();
-              assertEquals(new HumanPlayer(lines::remove).nextMove(STATE), expected);
-            });
+        .check((noise, legal) -> {
+          var lines = new ArrayDeque<>(noise);
+          lines.add(String.valueOf(legal));
+          int expected =
+              lines.stream()
+                  .map(HumanPlayerPropertiesTest::cell)
+                  .filter(STATE.board()::isValidMove)
+                  .findFirst()
+                  .orElseThrow();
+          assertEquals(new HumanPlayer(lines::remove).nextMove(STATE), expected);
+        });
   }
 }

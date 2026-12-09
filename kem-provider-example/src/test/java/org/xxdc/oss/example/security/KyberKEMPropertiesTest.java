@@ -53,12 +53,11 @@ public class KyberKEMPropertiesTest {
       forAll(integers().atLeast(0).atMost(4096).excluding(level.ciphertextBytes()))
           .exhaustively()
           .id("kyber-wrong-length-" + level.name())
-          .check(
-              length -> {
-                var decapsulator = kem().newDecapsulator(KEYS.get(level).getPrivate());
-                assertThrows(
-                    DecapsulateException.class, () -> decapsulator.decapsulate(new byte[length]));
-              });
+          .check(length -> {
+            var decapsulator = kem().newDecapsulator(KEYS.get(level).getPrivate());
+            assertThrows(
+                DecapsulateException.class, () -> decapsulator.decapsulate(new byte[length]));
+          });
     }
   }
 
@@ -76,25 +75,23 @@ public class KyberKEMPropertiesTest {
         .example(KyberParams.Kyber512, 0, 0)
         .exhaustively()
         .id("kyber-slices")
-        .check(
-            (level, from, to) -> {
-              KeyPair keys = KEYS.get(level);
-              var encapsulator = kem().newEncapsulator(keys.getPublic());
-              var decapsulator = kem().newDecapsulator(keys.getPrivate());
-              if (0 <= from && from <= to && to <= KyberParams.SECRET_BYTES) {
-                var sent = encapsulator.encapsulate(from, to, "AES");
-                var received = decapsulator.decapsulate(sent.encapsulation(), from, to, "AES");
-                assertEquals(sent.key().getEncoded().length, to - from);
-                assertEquals(received.getEncoded(), sent.key().getEncoded());
-              } else {
-                assertThrows(
-                    IndexOutOfBoundsException.class,
-                    () -> encapsulator.encapsulate(from, to, "AES"));
-                byte[] ciphertext = encapsulator.encapsulate().encapsulation();
-                assertThrows(
-                    IndexOutOfBoundsException.class,
-                    () -> decapsulator.decapsulate(ciphertext, from, to, "AES"));
-              }
-            });
+        .check((level, from, to) -> {
+          KeyPair keys = KEYS.get(level);
+          var encapsulator = kem().newEncapsulator(keys.getPublic());
+          var decapsulator = kem().newDecapsulator(keys.getPrivate());
+          if (0 <= from && from <= to && to <= KyberParams.SECRET_BYTES) {
+            var sent = encapsulator.encapsulate(from, to, "AES");
+            var received = decapsulator.decapsulate(sent.encapsulation(), from, to, "AES");
+            assertEquals(sent.key().getEncoded().length, to - from);
+            assertEquals(received.getEncoded(), sent.key().getEncoded());
+          } else {
+            assertThrows(
+                IndexOutOfBoundsException.class, () -> encapsulator.encapsulate(from, to, "AES"));
+            byte[] ciphertext = encapsulator.encapsulate().encapsulation();
+            assertThrows(
+                IndexOutOfBoundsException.class,
+                () -> decapsulator.decapsulate(ciphertext, from, to, "AES"));
+          }
+        });
   }
 }

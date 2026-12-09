@@ -81,13 +81,12 @@ public final class TicTacToeLibrary {
     version =
         libTicTacToe
             .find("version")
-            .map(
-                m ->
-                    linker.downcallHandle(
-                        m,
-                        FunctionDescriptor.of(
-                            ValueLayout.JAVA_LONG,
-                            new MemoryLayout[] {ValueLayout.ADDRESS, ValueLayout.JAVA_LONG})))
+            .map(m ->
+                linker.downcallHandle(
+                    m,
+                    FunctionDescriptor.of(
+                        ValueLayout.JAVA_LONG,
+                        new MemoryLayout[] {ValueLayout.ADDRESS, ValueLayout.JAVA_LONG})))
             .orElseThrow(() -> new IllegalStateException("Unable to find method version"));
     versionString =
         libTicTacToe

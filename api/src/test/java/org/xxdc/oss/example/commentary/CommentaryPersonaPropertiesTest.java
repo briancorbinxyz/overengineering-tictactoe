@@ -34,13 +34,12 @@ public class CommentaryPersonaPropertiesTest {
   }
 
   private static Domain<StrategicTurningPoint> turningPoints(Make make) {
-    return domain(
-        source -> {
-          String player = source.draw(elements("X", "O"));
-          GameState state = source.draw(elements(Boards.REACHABLE_3X3));
-          int move = source.draw(integers().atLeast(1).atMost(9));
-          return make.of(player, state, move);
-        });
+    return domain(source -> {
+      String player = source.draw(elements("X", "O"));
+      GameState state = source.draw(elements(Boards.REACHABLE_3X3));
+      int move = source.draw(integers().atLeast(1).atMost(9));
+      return make.of(player, state, move);
+    });
   }
 
   @Test
@@ -53,12 +52,11 @@ public class CommentaryPersonaPropertiesTest {
                 turningPoints(ImmediateLossPrevention::new)))
         .tries(300)
         .id("personas-name-the-player")
-        .check(
-            (persona, point) -> {
-              String comment = persona.comment(point);
-              assertFalse(comment.isBlank());
-              assertTrue(comment.contains(point.playerMarker()), comment);
-            });
+        .check((persona, point) -> {
+          String comment = persona.comment(point);
+          assertFalse(comment.isBlank());
+          assertTrue(comment.contains(point.playerMarker()), comment);
+        });
   }
 
   /** The kinds of turning point, each made from a player, a state and a move number. */
@@ -78,11 +76,10 @@ public class CommentaryPersonaPropertiesTest {
             integers().atLeast(1).atMost(13))
         .exhaustively()
         .id("personas-every-kind")
-        .check(
-            (persona, kind, move) -> {
-              String comment = persona.comment(KINDS.get(kind).of("O", state, move));
-              assertFalse(comment.isBlank());
-              assertTrue(comment.contains("O"), comment);
-            });
+        .check((persona, kind, move) -> {
+          String comment = persona.comment(KINDS.get(kind).of("O", state, move));
+          assertFalse(comment.isBlank());
+          assertTrue(comment.contains("O"), comment);
+        });
   }
 }

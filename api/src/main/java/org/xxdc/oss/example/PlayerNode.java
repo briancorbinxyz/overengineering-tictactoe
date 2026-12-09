@@ -14,9 +14,9 @@ import org.xxdc.oss.example.transport.TransportServer;
 /// The `Local` implementation of `PlayerNode` represents a local player, where the player's logic
 /// is implemented directly in the application.
 ///
-/// The `Remote` implementation of `PlayerNode` represents a remote player, where the player's
-/// logic is implemented in a separate process and communicated with the application through a
-/// transport mechanism.
+/// The `Remote` implementation of `PlayerNode` represents a remote player, where the player's logic
+/// is implemented in a separate process and communicated with the application through a transport
+/// mechanism.
 public sealed interface PlayerNode extends ToIntFunction<GameState> {
 
   /**

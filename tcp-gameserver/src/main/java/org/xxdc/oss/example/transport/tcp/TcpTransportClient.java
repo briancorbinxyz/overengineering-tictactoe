@@ -58,7 +58,7 @@ public record TcpTransportClient<T extends Player>(MessageHandler connection, T 
         log.log(Level.DEBUG, "Received message from server: {0} for {1}", msg, player);
         TcpProtocol.fromNextMoveState(msg)
             .ifPresentOrElse(
-                (state) -> makeMove(state),
+                state -> makeMove(state),
                 () -> {
                   log.log(Level.ERROR, "Invalid message from transport");
                   throw new TransportException("Invalid message from transport");
@@ -97,10 +97,9 @@ public record TcpTransportClient<T extends Player>(MessageHandler connection, T 
     log.log(Level.DEBUG, "Received initial message from server: {0}", serverMessage);
     String playerMarker =
         TcpProtocol.fromGameStartedState(serverMessage)
-            .orElseThrow(
-                () ->
-                    new TransportException(
-                        "Invalid server message received. Expected game" + " started state."));
+            .orElseThrow(() ->
+                new TransportException(
+                    "Invalid server message received. Expected game" + " started state."));
     log.log(Level.DEBUG, "Received assigned player marker: {0}", playerMarker);
     return playerMarker;
   }

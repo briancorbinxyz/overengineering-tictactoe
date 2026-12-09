@@ -1,16 +1,18 @@
 package org.xxdc.oss.example;
 
-/// This interface defines a contract for classes that can be serialized to JSON strings.
-/// Any class that implements this interface must provide an implementation of the `asJsonString()`
-/// method, which returns the JSON representation of the object.
+/// This interface defines a contract for classes that can be serialized to JSON strings. Any class
+/// that implements this interface must provide an implementation of the `asJsonString()` method,
+/// which returns the JSON representation of the object.
 public interface JsonSerializable {
 
   /// Returns the JSON representation of the object.
+  ///
   /// @return the JSON string representation of the object.
   String asJsonString();
 
-  /// A string as JSON writes it: in double quotes, with quotes, backslashes and control
-  /// characters escaped, so any text survives the trip.
+  /// A string as JSON writes it: in double quotes, with quotes, backslashes and control characters
+  /// escaped, so any text survives the trip.
+  ///
   /// @param text the string
   /// @return the JSON string literal
   static String quote(String text) {

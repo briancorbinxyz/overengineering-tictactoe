@@ -76,22 +76,21 @@ public class SecureDuplexMessageHandlerHkdfTest {
     final String plaintext = "HKDF makes better keys than slicing bytes.";
     CountDownLatch serverReady = new CountDownLatch(1);
     Thread serverThread =
-        new Thread(
-            () -> {
-              try {
-                // Server: create OOS first and flush header, then signal readiness, then create OIS
-                ObjectOutputStream serverOOS = new ObjectOutputStream(serverOut);
-                serverOOS.flush();
-                serverReady.countDown();
-                ObjectInputStream serverOIS = new ObjectInputStream(serverIn);
+        new Thread(() -> {
+          try {
+            // Server: create OOS first and flush header, then signal readiness, then create OIS
+            ObjectOutputStream serverOOS = new ObjectOutputStream(serverOut);
+            serverOOS.flush();
+            serverReady.countDown();
+            ObjectInputStream serverOIS = new ObjectInputStream(serverIn);
 
-                var serverDuplex = new DuplexMessageHandler(serverOOS, serverOIS);
-                var server = new LocalSecureHandler(serverDuplex, kemShared);
-                server.sendMessage(plaintext);
-              } catch (IOException e) {
-                throw new RuntimeException(e);
-              }
-            });
+            var serverDuplex = new DuplexMessageHandler(serverOOS, serverOIS);
+            var server = new LocalSecureHandler(serverDuplex, kemShared);
+            server.sendMessage(plaintext);
+          } catch (IOException e) {
+            throw new RuntimeException(e);
+          }
+        });
     serverThread.start();
 
     // Client runs on current thread — construct OOS, then wait for server header, then OIS

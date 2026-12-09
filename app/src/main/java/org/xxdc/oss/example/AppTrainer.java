@@ -22,8 +22,8 @@ import org.xxdc.oss.example.commentary.EsportsPostAnalysisCommentaryPersona;
 /// 2. Record AOT Cache
 /// `java -XX:AOTMode=create -XX:AOTConfiguration=app.aotconf -XX:AOTCache=app.aot -cp %classpath%
 // org.xxdc.oss.example.AppTrainer`
-/// 3. Run the app with the AOT Cache
-/// `java -XX:AOTCache=app.aot -cp %classpath% org.xxdc.oss.example.AppTrainer`
+/// 3. Run the app with the AOT Cache `java -XX:AOTCache=app.aot -cp %classpath%
+///    org.xxdc.oss.example.AppTrainer`
 public class AppTrainer {
 
   /** Create a simple 2 bot player 3x3 game of tic-tac-toe using alpha-beta */

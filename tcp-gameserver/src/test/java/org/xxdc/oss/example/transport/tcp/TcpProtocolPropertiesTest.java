@@ -42,17 +42,14 @@ public class TcpProtocolPropertiesTest {
   }
 
   static Domain<Sent> sent() {
-    return domain(
-        source -> {
-          List<String> markers =
-              new ArrayList<>(
-                  source.draw(sets(strings().nonEmpty()).ofSize(atLeast(2), atMost(4))));
-          int dimension = source.draw(integers().atLeast(2).atMost(5));
-          int chainLength = source.draw(integers().atLeast(2).atMost(dimension));
-          List<Integer> picks =
-              source.draw(lists(integers().atLeast(0).atMost(24)).ofSize(atMost(6)));
-          return new Sent(markers, dimension, chainLength, picks);
-        });
+    return domain(source -> {
+      List<String> markers =
+          new ArrayList<>(source.draw(sets(strings().nonEmpty()).ofSize(atLeast(2), atMost(4))));
+      int dimension = source.draw(integers().atLeast(2).atMost(5));
+      int chainLength = source.draw(integers().atLeast(2).atMost(dimension));
+      List<Integer> picks = source.draw(lists(integers().atLeast(0).atMost(24)).ofSize(atMost(6)));
+      return new Sent(markers, dimension, chainLength, picks);
+    });
   }
 
   @Test
@@ -62,18 +59,17 @@ public class TcpProtocolPropertiesTest {
         .example(new Sent(List.of("a", "\u0085"), 2, 2, List.of()))
         .tries(300)
         .id("protocol-next-move-round-trip")
-        .check(
-            sent -> {
-              GameState state = sent.state();
-              String message = TcpProtocol.nextMoveMessage(state);
-              GameState read = TcpProtocol.fromNextMoveState(message).orElseThrow();
-              assertEquals(read.playerMarkers(), state.playerMarkers(), "markers");
-              assertEquals(read.currentPlayerIndex(), state.currentPlayerIndex(), "whose turn");
-              assertEquals(read.board().dimension(), state.board().dimension());
-              assertEquals(read.board().chainLength(), state.board().chainLength());
-              assertEquals(
-                  Arrays.asList(read.board().content()), Arrays.asList(state.board().content()));
-            });
+        .check(sent -> {
+          GameState state = sent.state();
+          String message = TcpProtocol.nextMoveMessage(state);
+          GameState read = TcpProtocol.fromNextMoveState(message).orElseThrow();
+          assertEquals(read.playerMarkers(), state.playerMarkers(), "markers");
+          assertEquals(read.currentPlayerIndex(), state.currentPlayerIndex(), "whose turn");
+          assertEquals(read.board().dimension(), state.board().dimension());
+          assertEquals(read.board().chainLength(), state.board().chainLength());
+          assertEquals(
+              Arrays.asList(read.board().content()), Arrays.asList(state.board().content()));
+        });
   }
 
   @Test
@@ -83,11 +79,10 @@ public class TcpProtocolPropertiesTest {
         .example("a\"")
         .tries(300)
         .id("protocol-start-round-trip")
-        .check(
-            marker -> {
-              String message = TcpProtocol.startMessage(marker);
-              assertEquals(TcpProtocol.fromGameStartedState(message).orElseThrow(), marker);
-            });
+        .check(marker -> {
+          String message = TcpProtocol.startMessage(marker);
+          assertEquals(TcpProtocol.fromGameStartedState(message).orElseThrow(), marker);
+        });
   }
 
   /** Text from the wire is read or refused, never thrown on. */
@@ -96,11 +91,10 @@ public class TcpProtocolPropertiesTest {
     forAll(strings())
         .tries(500)
         .id("protocol-any-text")
-        .check(
-            text -> {
-              assertTrue(TcpProtocol.fromNextMoveState(text) != null);
-              assertTrue(TcpProtocol.fromGameStartedState(text) != null);
-            });
+        .check(text -> {
+          assertTrue(TcpProtocol.fromNextMoveState(text) != null);
+          assertTrue(TcpProtocol.fromGameStartedState(text) != null);
+        });
   }
 
   /** A real message with one character changed is read or refused, never thrown on. */
@@ -109,12 +103,11 @@ public class TcpProtocolPropertiesTest {
     forAll(sent(), integers().atLeast(0).atMost(400), strings().ofLength(1))
         .tries(500)
         .id("protocol-damaged-message")
-        .check(
-            (sent, at, replacement) -> {
-              String message = TcpProtocol.nextMoveMessage(sent.state());
-              int i = at % message.length();
-              String damaged = message.substring(0, i) + replacement + message.substring(i + 1);
-              assertTrue(TcpProtocol.fromNextMoveState(damaged) != null);
-            });
+        .check((sent, at, replacement) -> {
+          String message = TcpProtocol.nextMoveMessage(sent.state());
+          int i = at % message.length();
+          String damaged = message.substring(0, i) + replacement + message.substring(i + 1);
+          assertTrue(TcpProtocol.fromNextMoveState(damaged) != null);
+        });
   }
 }

@@ -45,20 +45,18 @@ public class FramingPropertiesTest {
     forAll(lists(bytes()).ofSize(atMost(5)))
         .tries(200)
         .id("framing-round-trip")
-        .check(
-            frames -> {
-              byte[] wire =
-                  sent(
-                      handler -> {
-                        for (byte[] frame : frames) {
-                          handler.sendBytes(frame);
-                        }
-                      });
-              var reader = reading(wire);
-              for (byte[] frame : frames) {
-                assertEquals(reader.receiveBytes(), frame);
-              }
-            });
+        .check(frames -> {
+          byte[] wire =
+              sent(handler -> {
+                for (byte[] frame : frames) {
+                  handler.sendBytes(frame);
+                }
+              });
+          var reader = reading(wire);
+          for (byte[] frame : frames) {
+            assertEquals(reader.receiveBytes(), frame);
+          }
+        });
   }
 
   /**
@@ -73,21 +71,20 @@ public class FramingPropertiesTest {
         .example(-1, new byte[0])
         .tries(300)
         .id("framing-any-length")
-        .check(
-            (claimed, body) -> {
-              var bytes = new ByteArrayOutputStream();
-              var out = new ObjectOutputStream(bytes);
-              out.writeInt(claimed);
-              out.write(body);
-              out.flush();
-              byte[] wire = bytes.toByteArray();
-              var reader = reading(wire);
-              try {
-                byte[] frame = reader.receiveBytes();
-                assertEquals(frame.length, (int) claimed);
-              } catch (IOException refused) {
-                // a short frame, or a length out of range: the transport's own error
-              }
-            });
+        .check((claimed, body) -> {
+          var bytes = new ByteArrayOutputStream();
+          var out = new ObjectOutputStream(bytes);
+          out.writeInt(claimed);
+          out.write(body);
+          out.flush();
+          byte[] wire = bytes.toByteArray();
+          var reader = reading(wire);
+          try {
+            byte[] frame = reader.receiveBytes();
+            assertEquals(frame.length, (int) claimed);
+          } catch (IOException refused) {
+            // a short frame, or a length out of range: the transport's own error
+          }
+        });
   }
 }
