@@ -17,7 +17,7 @@ extra["coverageExclusions"] = mapOf(
 
 dependencies {
     // @StepBuilder: the steps a stateful test follows a TLA+ spec by
-    testAnnotationProcessor("io.proptastic:proptastic:0.1.0")
+    testAnnotationProcessor("io.proptastic:proptastic:1.1.0")
 
     // JDK9: Platform Logging (Third-Party)
     // -> JDK API -> SLF4J -> Logback

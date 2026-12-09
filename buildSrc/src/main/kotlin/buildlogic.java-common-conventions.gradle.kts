@@ -10,7 +10,6 @@ plugins {
 
 repositories {
     // Use Maven Central for resolving dependencies.
-    mavenLocal()
     mavenCentral()
     gradlePluginPortal()
     maven {
@@ -63,10 +62,9 @@ dependencies {
         // Define dependency versions as constraints
         implementation("org.apache.commons:commons-text:1.11.0")
     }
-    // Property tests (https://docs.proptastic.io), run by TestNG like any other @Test. Not on
-    // Maven Central yet: scripts/install-proptastic.sh installs it into the local Maven
-    // repository from a pinned commit. Test-only, so the published POMs never name it.
-    testImplementation("io.proptastic:proptastic:0.1.0")
+    // Property tests (https://docs.proptastic.io), run by TestNG like any other @Test.
+    // Test-only, so the published POMs never name it.
+    testImplementation("io.proptastic:proptastic:1.1.0")
 }
 
 testing {
