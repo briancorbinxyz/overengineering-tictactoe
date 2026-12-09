@@ -1,7 +1,7 @@
 name: Set up the build
 description: >
-  JDK 25, Gradle, proptastic from its pinned commit, the Lean model the api's tests follow, and
-  mutastic: what the mutation and property jobs need before they run the build.
+  JDK 25, Gradle, the Lean model the api's tests follow, and mutastic: what the mutation and
+  property jobs need before they run the build.
 runs:
   using: composite
   steps:
@@ -10,19 +10,6 @@ runs:
       java-version: '25'
       distribution: 'zulu'
   - uses: gradle/actions/setup-gradle@dbbdc275be76ac10734476cc723d82dfe7ec6eda # v3.4.2
-  - name: Find the pinned proptastic
-    id: proptastic
-    shell: bash
-    run: echo "commit=$(sh scripts/install-proptastic.sh --commit)" >> "$GITHUB_OUTPUT"
-  - uses: actions/cache@v4
-    id: proptastic-cache
-    with:
-      path: ~/.m2/repository/io/proptastic
-      key: proptastic-${{ steps.proptastic.outputs.commit }}
-  - name: Install proptastic
-    if: steps.proptastic-cache.outputs.cache-hit != 'true'
-    shell: bash
-    run: sh scripts/install-proptastic.sh
   - uses: actions/cache@v4
     with:
       path: ~/.elan

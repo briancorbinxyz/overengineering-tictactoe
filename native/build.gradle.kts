@@ -13,7 +13,6 @@ group = "org.xxdc.oss.example"
 
 repositories {
     // Use Maven Central for resolving dependencies.
-    mavenLocal()
     mavenCentral()
     gradlePluginPortal()
 }
