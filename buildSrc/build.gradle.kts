@@ -15,5 +15,5 @@ repositories {
 }
 
 dependencies {
-    implementation("com.diffplug.spotless:spotless-plugin-gradle:6.23.3") // Use the latest version
+    implementation("com.diffplug.spotless:spotless-plugin-gradle:8.12.0")
 }

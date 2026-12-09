@@ -46,7 +46,7 @@ fun Project.configureSpotless() {
                 "**/PlayerPrinter.java",
                 "**/GameContextTest.java",
             )
-            googleJavaFormat("1.27.0")
+            googleJavaFormat("2.0.0")
                 .reflowLongStrings()
             removeUnusedImports()
         }

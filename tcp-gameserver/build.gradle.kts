@@ -21,9 +21,9 @@ dependencies {
 
     // JDK9: Platform Logging (Third-Party)
     // -> JDK API -> SLF4J -> Logback
-    testRuntimeOnly("ch.qos.logback:logback-classic:1.5.6")
-    testRuntimeOnly("org.slf4j:slf4j-api:2.0.13")
-    testRuntimeOnly("org.slf4j:slf4j-jdk-platform-logging:2.0.13")
+    testRuntimeOnly("ch.qos.logback:logback-classic:1.5.38")
+    testRuntimeOnly("org.slf4j:slf4j-api:2.0.20")
+    testRuntimeOnly("org.slf4j:slf4j-jdk-platform-logging:2.0.20")
 
     implementation(project(":api"))
 }
