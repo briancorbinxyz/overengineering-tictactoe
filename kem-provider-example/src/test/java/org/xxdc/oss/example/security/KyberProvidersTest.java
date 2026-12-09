@@ -9,8 +9,8 @@ import java.security.Security;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import javax.crypto.KEM;
-import org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider;
-import org.bouncycastle.pqc.jcajce.spec.KyberParameterSpec;
+import org.bouncycastle.jcajce.spec.MLKEMParameterSpec;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.testng.annotations.Test;
 import org.xxdc.oss.example.transport.DuplexMessageHandler;
 import org.xxdc.oss.example.transport.SecureBouncyCastleKyberClient;
@@ -19,9 +19,9 @@ import org.xxdc.oss.example.transport.SecureBouncyCastleKyberServer;
 /** What the Bouncy Castle Kyber channel sets up, and the randomness the encapsulator is given. */
 public class KyberProvidersTest {
 
-  private static final String[] PROVIDERS = {"BC", "BCPQC", "BCPQC.KEM"};
+  private static final String[] PROVIDERS = {"BC", "BCPQC.KEM"};
 
-  /** Each end of the channel registers the three providers it needs, whatever was there. */
+  /** Each end of the channel registers the two providers it needs, whatever was there. */
   @Test
   public void eachEndRegistersItsProviders() {
     for (Consumer<DuplexMessageHandler> end :
@@ -42,11 +42,11 @@ public class KyberProvidersTest {
   /** An encapsulator given a source of randomness draws from it. */
   @Test
   public void theGivenRandomnessIsUsed() throws Exception {
-    Security.addProvider(new BouncyCastlePQCProvider());
+    Security.addProvider(new BouncyCastleProvider());
     Security.removeProvider("BCPQC.KEM");
     Security.addProvider(new KyberKEMProvider());
-    var generator = KeyPairGenerator.getInstance("Kyber", "BCPQC");
-    generator.initialize(KyberParameterSpec.kyber512);
+    var generator = KeyPairGenerator.getInstance("ML-KEM", "BC");
+    generator.initialize(MLKEMParameterSpec.ml_kem_512);
     var keys = generator.generateKeyPair();
     var draws = new AtomicInteger();
     var counting =

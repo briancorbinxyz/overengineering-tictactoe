@@ -32,9 +32,8 @@ import javax.crypto.KEM;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
+import org.bouncycastle.jcajce.spec.MLKEMParameterSpec;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider;
-import org.bouncycastle.pqc.jcajce.spec.KyberParameterSpec;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -99,13 +98,9 @@ public class SecureConnectionTest {
   private static class Server extends Remote implements Callable<String> {
 
     static {
-      // Register provider 'BC' for symmetric shared key encryption
+      // Register provider 'BC' for ML-KEM and symmetric shared key encryption
       Security.addProvider(new BouncyCastleProvider());
-      // Register provider 'BCQPC' (BouncyCastle Post-Quantum Security Provider)
-      // for secure encapsulated key exchange
-      Security.addProvider(new BouncyCastlePQCProvider());
-      // Register provider 'BCQPC' (BouncyCastle Post-Quantum Security Provider)
-      // Register custom provider to use JDK KEMSpi with 'BCQPC', replacing one another test
+      // Register custom provider to use JDK KEMSpi with 'BC', replacing one another test
       // registered (addProvider ignores a name that's already there)
       Security.removeProvider("BCPQC.KEM");
       Security.addProvider(new KyberKEMProvider());
@@ -120,7 +115,8 @@ public class SecureConnectionTest {
     @Override
     public String call() throws Exception {
       // Receiver side
-      KeyPairGenerator g = KeyPairGenerator.getInstance("Kyber");
+      KeyPairGenerator g = KeyPairGenerator.getInstance("ML-KEM", "BC");
+      g.initialize(MLKEMParameterSpec.ml_kem_1024);
       KeyPair kp = g.generateKeyPair();
       publishKey(kp.getPublic());
 
@@ -130,7 +126,7 @@ public class SecureConnectionTest {
       KEM kemR = KEM.getInstance("Kyber", "BCPQC.KEM");
       AlgorithmParameters algParams = AlgorithmParameters.getInstance("Kyber");
       algParams.init(params);
-      KyberParameterSpec specR = algParams.getParameterSpec(KyberParameterSpec.class);
+      MLKEMParameterSpec specR = algParams.getParameterSpec(MLKEMParameterSpec.class);
       KEM.Decapsulator d = kemR.newDecapsulator(kp.getPrivate(), specR);
       SecretKey secR = d.decapsulate(em);
       log.log(Level.DEBUG, "SERVER: RCVR Secret Key: {0}", secR);
@@ -167,11 +163,9 @@ public class SecureConnectionTest {
   private static class Client extends Remote implements Callable<String> {
 
     static {
-      // Register provider 'BC' for symmetric shared key encryption
+      // Register provider 'BC' for ML-KEM and symmetric shared key encryption
       Security.addProvider(new BouncyCastleProvider());
-      // Register provider 'BCQPC' (BouncyCastle Post-Quantum Security Provider)
-      Security.addProvider(new BouncyCastlePQCProvider());
-      // Register custom provider to use KEMSpi with 'BCQPC', replacing one another test
+      // Register custom provider to use KEMSpi with 'BC', replacing one another test
       // registered (addProvider ignores a name that's already there)
       Security.removeProvider("BCPQC.KEM");
       Security.addProvider(new KyberKEMProvider());
@@ -187,8 +181,7 @@ public class SecureConnectionTest {
       // Sender side
       KEM kemS = KEM.getInstance("Kyber", "BCPQC.KEM");
       PublicKey pkR = retrieveKey();
-      // https://github.com/bcgit/bc-java/blob/main/prov/src/test/java/org/bouncycastle/pqc/jcajce/provider/test/KyberKeyPairGeneratorTest.java
-      KyberParameterSpec specS = KyberParameterSpec.kyber1024;
+      MLKEMParameterSpec specS = MLKEMParameterSpec.ml_kem_1024;
       KEM.Encapsulator e = kemS.newEncapsulator(pkR, specS, null);
       KEM.Encapsulated enc = e.encapsulate();
       SecretKey secS = enc.key();

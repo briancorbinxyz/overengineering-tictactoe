@@ -12,7 +12,7 @@ group = "org.xxdc.oss.example"
 dependencies {
     // -> JDK API -> Bouncy Castle
     // https://central.sonatype.com/artifact/org.bouncycastle/bcprov-jdk18on
-    implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
 
     implementation(project(":api"))
     implementation(project(":tcp-gameserver"))
