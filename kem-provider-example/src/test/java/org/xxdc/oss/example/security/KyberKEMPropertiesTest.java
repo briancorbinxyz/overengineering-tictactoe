@@ -11,7 +11,7 @@ import java.security.KeyPairGenerator;
 import java.security.Security;
 import javax.crypto.DecapsulateException;
 import javax.crypto.KEM;
-import org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
@@ -23,12 +23,12 @@ public class KyberKEMPropertiesTest {
 
   @BeforeClass
   public static void registerAndGenerateKeys() throws Exception {
-    Security.addProvider(new BouncyCastlePQCProvider());
+    Security.addProvider(new BouncyCastleProvider());
     // addProvider ignores a name already registered: replace it, so this class is tested
     Security.removeProvider("BCPQC.KEM");
     Security.addProvider(new KyberKEMProvider());
     for (KyberParams level : KyberParams.values()) {
-      var generator = KeyPairGenerator.getInstance("Kyber", "BCPQC");
+      var generator = KeyPairGenerator.getInstance("ML-KEM", "BC");
       generator.initialize(level.spec());
       KEYS.put(level, generator.generateKeyPair());
     }

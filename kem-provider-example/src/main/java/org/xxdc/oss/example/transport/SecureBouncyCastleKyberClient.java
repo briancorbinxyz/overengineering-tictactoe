@@ -5,9 +5,8 @@ import java.lang.invoke.MethodHandles;
 import java.security.*;
 import javax.crypto.KEM;
 import javax.crypto.SecretKey;
+import org.bouncycastle.jcajce.spec.MLKEMParameterSpec;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider;
-import org.bouncycastle.pqc.jcajce.spec.KyberParameterSpec;
 import org.xxdc.oss.example.security.KyberKEMProvider;
 
 /**
@@ -23,7 +22,6 @@ public final class SecureBouncyCastleKyberClient extends SecureDuplexMessageHand
 
   private void registerSecurityProviders() {
     Security.addProvider(new BouncyCastleProvider());
-    Security.addProvider(new BouncyCastlePQCProvider());
     Security.addProvider(new KyberKEMProvider());
   }
 
@@ -90,7 +88,7 @@ public final class SecureBouncyCastleKyberClient extends SecureDuplexMessageHand
           InvalidKeyException {
     var kem = KEM.getInstance("Kyber", "BCPQC.KEM");
     var publicKey = retrieveKey();
-    var paramSpec = KyberParameterSpec.kyber1024;
+    var paramSpec = MLKEMParameterSpec.ml_kem_1024;
     var encapsulator = kem.newEncapsulator(publicKey, paramSpec, null);
     var encapsulated = encapsulator.encapsulate();
     handler.sendBytes(encapsulated.encapsulation());

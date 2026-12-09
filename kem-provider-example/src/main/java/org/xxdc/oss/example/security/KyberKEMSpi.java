@@ -18,10 +18,10 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.bouncycastle.jcajce.SecretKeyWithEncapsulation;
+import org.bouncycastle.jcajce.interfaces.MLKEMKey;
 import org.bouncycastle.jcajce.spec.KEMExtractSpec;
 import org.bouncycastle.jcajce.spec.KEMGenerateSpec;
-import org.bouncycastle.pqc.jcajce.interfaces.KyberKey;
-import org.bouncycastle.pqc.jcajce.spec.KyberParameterSpec;
+import org.bouncycastle.jcajce.spec.MLKEMParameterSpec;
 
 /**
  * Implements the Kyber Key Encapsulation Mechanism (KEM) as a Java Cryptography Extension (JCE)
@@ -29,10 +29,10 @@ import org.bouncycastle.pqc.jcajce.spec.KyberParameterSpec;
  * allows for the creation of Kyber-based encapsulators and decapsulators.
  *
  * <p>The `KyberEncapsulatorDecapsulatorSpi` inner class implements the actual encapsulation and
- * decapsulation logic, using the Bouncy Castle provider for the underlying Kyber algorithm
- * implementation.
+ * decapsulation logic, using the Bouncy Castle provider's ML-KEM (FIPS 203, the standardized Kyber)
+ * for the underlying algorithm.
  *
- * <p>The key decides the Kyber level. A {@link KyberParameterSpec} is optional: when given, it must
+ * <p>The key decides the Kyber level. A {@link MLKEMParameterSpec} is optional: when given, it must
  * name the key's own level; when {@code null}, the key's level is used.
  *
  * @author Brian Corbin
@@ -66,15 +66,15 @@ public class KyberKEMSpi implements KEMSpi {
     if (key == null) {
       throw new InvalidKeyException("input key is null");
     }
-    if (!(key instanceof KyberKey kyberKey)) {
-      throw new InvalidKeyException("Not a Kyber key: " + key.getAlgorithm());
+    if (!(key instanceof MLKEMKey kyberKey)) {
+      throw new InvalidKeyException("Not an ML-KEM key: " + key.getAlgorithm());
     }
     var keyLevel = KyberParams.byKyberParameterSpec(kyberKey.getParameterSpec());
     return switch (spec) {
       case null -> keyLevel;
-      case KyberParameterSpec kSpec when kSpec.getName().equals(keyLevel.spec().getName()) ->
+      case MLKEMParameterSpec kSpec when kSpec.getName().equals(keyLevel.spec().getName()) ->
           keyLevel;
-      case KyberParameterSpec kSpec ->
+      case MLKEMParameterSpec kSpec ->
           throw new InvalidAlgorithmParameterException(
               "The key is " + keyLevel.spec().getName() + " but the spec says " + kSpec.getName());
       default ->
@@ -84,6 +84,8 @@ public class KyberKEMSpi implements KEMSpi {
   }
 
   static class KyberEncapsulatorDecapsulatorSpi implements EncapsulatorSpi, DecapsulatorSpi {
+
+    private static final int SECRET_BITS = KyberParams.SECRET_BYTES * Byte.SIZE;
 
     private final PublicKey publicKey;
 
@@ -126,8 +128,12 @@ public class KyberKEMSpi implements KEMSpi {
     public Encapsulated engineEncapsulate(int from, int to, String algorithm) {
       checkSlice(from, to, algorithm);
       try {
-        KeyGenerator keyGenerator = KeyGenerator.getInstance("Kyber", "BCPQC");
-        KEMGenerateSpec kemGenerateSpec = new KEMGenerateSpec(publicKey, level.spec().getName());
+        KeyGenerator keyGenerator = KeyGenerator.getInstance("ML-KEM", "BC");
+        // No KDF: the secret is ML-KEM's own shared secret, as the JDK's KEM gives it
+        KEMGenerateSpec kemGenerateSpec =
+            new KEMGenerateSpec.Builder(publicKey, level.spec().getName(), SECRET_BITS)
+                .withNoKdf()
+                .build();
         if (random == null) {
           keyGenerator.init(kemGenerateSpec);
         } else {
@@ -159,9 +165,12 @@ public class KyberKEMSpi implements KEMSpi {
                 + " bytes.");
       }
       try {
-        KeyGenerator keyGenerator = KeyGenerator.getInstance("Kyber", "BCPQC");
+        KeyGenerator keyGenerator = KeyGenerator.getInstance("ML-KEM", "BC");
         KEMExtractSpec kemExtractSpec =
-            new KEMExtractSpec(privateKey, encapsulation, level.spec().getName());
+            new KEMExtractSpec.Builder(
+                    privateKey, encapsulation, level.spec().getName(), SECRET_BITS)
+                .withNoKdf()
+                .build();
         keyGenerator.init(kemExtractSpec);
         return slice(keyGenerator.generateKey().getEncoded(), from, to, algorithm);
       } catch (NoSuchAlgorithmException

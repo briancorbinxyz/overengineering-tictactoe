@@ -7,9 +7,8 @@ import java.security.spec.InvalidParameterSpecException;
 import javax.crypto.DecapsulateException;
 import javax.crypto.KEM;
 import javax.crypto.SecretKey;
+import org.bouncycastle.jcajce.spec.MLKEMParameterSpec;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider;
-import org.bouncycastle.pqc.jcajce.spec.KyberParameterSpec;
 import org.xxdc.oss.example.security.KyberKEMProvider;
 
 /**
@@ -25,7 +24,6 @@ public final class SecureBouncyCastleKyberServer extends SecureDuplexMessageHand
 
   private void registerSecurityProviders() {
     Security.addProvider(new BouncyCastleProvider());
-    Security.addProvider(new BouncyCastlePQCProvider());
     Security.addProvider(new KyberKEMProvider());
   }
 
@@ -101,20 +99,23 @@ public final class SecureBouncyCastleKyberServer extends SecureDuplexMessageHand
     var kem = KEM.getInstance("Kyber", "BCPQC.KEM");
     var params = AlgorithmParameters.getInstance("Kyber");
     params.init(encapsulatedParams);
-    var paramSpec = params.getParameterSpec(KyberParameterSpec.class);
+    var paramSpec = params.getParameterSpec(MLKEMParameterSpec.class);
     var decapsulator = kem.newDecapsulator(keyPair.getPrivate(), paramSpec);
     return decapsulator.decapsulate(encapsulated);
   }
 
   /**
-   * Generates a new Kyber key pair and publishes the public key to the client.
+   * Generates a new ML-KEM-1024 key pair, the level the client encapsulates at.
    *
    * @return the generated key pair
    * @throws NoSuchAlgorithmException if the specified algorithm is not available
-   * @throws IOException if there is an error during the key publication process
+   * @throws NoSuchProviderException if Bouncy Castle is not registered
+   * @throws InvalidAlgorithmParameterException if the level is not supported
    */
-  private KeyPair generateKeyPair() throws NoSuchAlgorithmException, IOException {
-    var keyPairGen = KeyPairGenerator.getInstance("Kyber");
+  private KeyPair generateKeyPair()
+      throws NoSuchAlgorithmException, NoSuchProviderException, InvalidAlgorithmParameterException {
+    var keyPairGen = KeyPairGenerator.getInstance("ML-KEM", "BC");
+    keyPairGen.initialize(MLKEMParameterSpec.ml_kem_1024);
     return keyPairGen.generateKeyPair();
   }
 

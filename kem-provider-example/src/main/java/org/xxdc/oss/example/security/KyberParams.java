@@ -2,59 +2,55 @@ package org.xxdc.oss.example.security;
 
 import java.nio.charset.StandardCharsets;
 import java.security.spec.AlgorithmParameterSpec;
-import org.bouncycastle.pqc.crypto.crystals.kyber.KyberParameters;
-import org.bouncycastle.pqc.jcajce.spec.KyberParameterSpec;
+import org.bouncycastle.jcajce.spec.MLKEMParameterSpec;
 
 /**
- * Unify the bouncy castle kyber parameters, spec and JDK {@code AlgorithmParameterSpec}.
+ * The Kyber levels, as standardized in FIPS 203 (ML-KEM): each one's Bouncy Castle spec and JDK
+ * {@code AlgorithmParameterSpec}.
  *
- * <p>Each level carries its own facts: the Bouncy Castle parameters, the matching {@link
- * KyberParameterSpec}, and the length in bytes of its ciphertext (the encapsulation). Every level
- * shares a 32-byte secret.
+ * <p>Each level carries its own facts: its {@link MLKEMParameterSpec} and the length in bytes of
+ * its ciphertext (the encapsulation). Every level shares a 32-byte secret.
  *
  * @author Brian Corbin
  */
 public enum KyberParams {
-  /** Kyber-512 */
-  Kyber512(KyberParameters.kyber512, KyberParameterSpec.kyber512, 768),
-  /** Kyber-768 */
-  Kyber768(KyberParameters.kyber768, KyberParameterSpec.kyber768, 1088),
-  /** Kyber-1024 */
-  Kyber1024(KyberParameters.kyber1024, KyberParameterSpec.kyber1024, 1568);
+  /** ML-KEM-512 */
+  Kyber512(MLKEMParameterSpec.ml_kem_512, 768),
+  /** ML-KEM-768 */
+  Kyber768(MLKEMParameterSpec.ml_kem_768, 1088),
+  /** ML-KEM-1024 */
+  Kyber1024(MLKEMParameterSpec.ml_kem_1024, 1568);
 
   /** The length in bytes of the shared secret, the same at every level. */
   public static final int SECRET_BYTES = 32;
 
-  private final KyberParameters params;
-
-  private final KyberParameterSpec spec;
+  private final MLKEMParameterSpec spec;
 
   private final int ciphertextBytes;
 
-  KyberParams(KyberParameters params, KyberParameterSpec spec, int ciphertextBytes) {
-    this.params = params;
+  KyberParams(MLKEMParameterSpec spec, int ciphertextBytes) {
     this.spec = spec;
     this.ciphertextBytes = ciphertextBytes;
   }
 
   /**
-   * Returns the {@link KyberParams} instance corresponding to the given {@link KyberParameterSpec}.
+   * Returns the {@link KyberParams} instance corresponding to the given {@link MLKEMParameterSpec}.
    *
    * <p>Specs are matched by name, so a spec equal to one of the three levels is found even when it
    * isn't the same object.
    *
-   * @param spec the {@link KyberParameterSpec} to get the {@link KyberParams} for
+   * @param spec the {@link MLKEMParameterSpec} to get the {@link KyberParams} for
    * @return the matching {@link KyberParams}
    * @throws IllegalArgumentException if the spec names no Kyber level
    */
-  public static KyberParams byKyberParameterSpec(KyberParameterSpec spec) {
+  public static KyberParams byKyberParameterSpec(MLKEMParameterSpec spec) {
     return byName(spec.getName());
   }
 
   /**
    * Returns the level whose spec has this name.
    *
-   * @param name a Kyber spec's name, as {@link KyberParameterSpec#getName()} gives it
+   * @param name a Kyber spec's name, as {@link MLKEMParameterSpec#getName()} gives it
    * @return the matching {@link KyberParams}
    * @throws IllegalArgumentException if no level has that name
    */
@@ -68,7 +64,7 @@ public enum KyberParams {
   }
 
   /**
-   * Returns the {@link KyberParameterSpec} for this level, as the requested spec class.
+   * Returns the {@link MLKEMParameterSpec} for this level, as the requested spec class.
    *
    * @param <T> the type of {@link AlgorithmParameterSpec} to return
    * @param specClass the class of {@link AlgorithmParameterSpec} to return
@@ -80,22 +76,11 @@ public enum KyberParams {
   }
 
   /**
-   * Returns the {@link KyberParameters} instance associated with this {@link KyberParams} enum
-   * value.
-   *
-   * @return the {@link KyberParameters} instance associated with this {@link KyberParams} enum
-   *     value
-   */
-  public KyberParameters parameters() {
-    return this.params;
-  }
-
-  /**
-   * Returns the {@link KyberParameterSpec} for this level.
+   * Returns the {@link MLKEMParameterSpec} for this level.
    *
    * @return this level's spec
    */
-  public KyberParameterSpec spec() {
+  public MLKEMParameterSpec spec() {
     return this.spec;
   }
 

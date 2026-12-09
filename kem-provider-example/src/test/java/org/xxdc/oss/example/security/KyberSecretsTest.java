@@ -9,7 +9,7 @@ import static org.testng.Assert.assertThrows;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.stream.IntStream;
-import org.bouncycastle.pqc.jcajce.spec.KyberParameterSpec;
+import org.bouncycastle.jcajce.spec.MLKEMParameterSpec;
 import org.testng.annotations.Test;
 import org.xxdc.oss.example.security.KyberKEMSpi.KyberEncapsulatorDecapsulatorSpi;
 
@@ -46,9 +46,9 @@ public class KyberSecretsTest {
   @Test
   public void everyBouncyCastleSpecIsALevel() throws Exception {
     int specs = 0;
-    for (var field : KyberParameterSpec.class.getFields()) {
-      if (Modifier.isStatic(field.getModifiers()) && field.getType() == KyberParameterSpec.class) {
-        var spec = (KyberParameterSpec) field.get(null);
+    for (var field : MLKEMParameterSpec.class.getFields()) {
+      if (Modifier.isStatic(field.getModifiers()) && field.getType() == MLKEMParameterSpec.class) {
+        var spec = (MLKEMParameterSpec) field.get(null);
         var level = KyberParams.byKyberParameterSpec(spec);
         assertSame(level.spec(), spec, field.getName());
         long matching = Arrays.stream(KyberParams.values()).filter(p -> p.spec() == spec).count();

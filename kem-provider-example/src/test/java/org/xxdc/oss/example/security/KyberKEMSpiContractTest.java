@@ -9,19 +9,21 @@ import java.io.IOException;
 import java.security.AlgorithmParameters;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
+import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.SecureRandom;
 import java.security.Security;
 import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.InvalidParameterSpecException;
+import java.security.spec.NamedParameterSpec;
+import java.security.spec.X509EncodedKeySpec;
 import java.util.Arrays;
 import javax.crypto.DecapsulateException;
 import javax.crypto.KEM;
 import javax.crypto.spec.IvParameterSpec;
-import org.bouncycastle.pqc.crypto.crystals.kyber.KyberParameters;
-import org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider;
-import org.bouncycastle.pqc.jcajce.spec.KyberParameterSpec;
+import org.bouncycastle.jcajce.spec.MLKEMParameterSpec;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
@@ -38,18 +40,18 @@ public class KyberKEMSpiContractTest {
 
   @BeforeClass
   public static void registerProvidersAndGenerateKeys() throws Exception {
-    Security.addProvider(new BouncyCastlePQCProvider());
+    Security.addProvider(new BouncyCastleProvider());
     // The provider list is JVM-wide, and addProvider ignores a name that's already there, so a
     // provider another test registered would win. Replace it, so these tests check this class.
     Security.removeProvider("BCPQC.KEM");
     Security.addProvider(new KyberKEMProvider());
-    kyber512 = keyPair(KyberParameterSpec.kyber512);
-    kyber768 = keyPair(KyberParameterSpec.kyber768);
-    kyber1024 = keyPair(KyberParameterSpec.kyber1024);
+    kyber512 = keyPair(MLKEMParameterSpec.ml_kem_512);
+    kyber768 = keyPair(MLKEMParameterSpec.ml_kem_768);
+    kyber1024 = keyPair(MLKEMParameterSpec.ml_kem_1024);
   }
 
-  private static KeyPair keyPair(KyberParameterSpec spec) throws Exception {
-    var generator = KeyPairGenerator.getInstance("Kyber", "BCPQC");
+  private static KeyPair keyPair(MLKEMParameterSpec spec) throws Exception {
+    var generator = KeyPairGenerator.getInstance("ML-KEM", "BC");
     generator.initialize(spec);
     return generator.generateKeyPair();
   }
@@ -65,6 +67,28 @@ public class KyberKEMSpiContractTest {
       {KyberParams.Kyber768, kyber768, 1088},
       {KyberParams.Kyber1024, kyber1024, 1568},
     };
+  }
+
+  /**
+   * The secret is ML-KEM's own (FIPS 203), with no KDF on top: encapsulating to a key pair the
+   * JDK's ML-KEM made, this provider's secret is the one the JDK decapsulates.
+   */
+  @Test(dataProvider = "levels")
+  public void theJdksMlKemAgreesOnTheSecret(KyberParams level, KeyPair keys, int ciphertextBytes)
+      throws Exception {
+    var jdkGenerator = KeyPairGenerator.getInstance("ML-KEM", "SunJCE");
+    jdkGenerator.initialize(new NamedParameterSpec(level.spec().getName()));
+    var jdkKeys = jdkGenerator.generateKeyPair();
+    var publicKey =
+        KeyFactory.getInstance("ML-KEM", "BC")
+            .generatePublic(new X509EncodedKeySpec(jdkKeys.getPublic().getEncoded()));
+    var encapsulated = kem().newEncapsulator(publicKey).encapsulate();
+    assertEquals(encapsulated.encapsulation().length, ciphertextBytes);
+    var jdkSecret =
+        KEM.getInstance("ML-KEM", "SunJCE")
+            .newDecapsulator(jdkKeys.getPrivate())
+            .decapsulate(encapsulated.encapsulation());
+    assertEquals(jdkSecret.getEncoded(), encapsulated.key().getEncoded());
   }
 
   // #32: the no-spec entry points pass a null spec, and get the key's own level.
@@ -102,10 +126,10 @@ public class KyberKEMSpiContractTest {
   public void aSpecForAnotherLevelIsRefused() throws Exception {
     assertThrows(
         InvalidAlgorithmParameterException.class,
-        () -> kem().newEncapsulator(kyber512.getPublic(), KyberParameterSpec.kyber1024, null));
+        () -> kem().newEncapsulator(kyber512.getPublic(), MLKEMParameterSpec.ml_kem_1024, null));
     assertThrows(
         InvalidAlgorithmParameterException.class,
-        () -> kem().newDecapsulator(kyber768.getPrivate(), KyberParameterSpec.kyber512));
+        () -> kem().newDecapsulator(kyber768.getPrivate(), MLKEMParameterSpec.ml_kem_512));
   }
 
   @Test(dataProvider = "levels")
@@ -194,12 +218,12 @@ public class KyberKEMSpiContractTest {
     var fromSpec = AlgorithmParameters.getInstance("Kyber", "BCPQC.KEM");
     fromSpec.init(level.spec());
     assertEquals(
-        fromSpec.getParameterSpec(KyberParameterSpec.class).getName(), level.spec().getName());
+        fromSpec.getParameterSpec(MLKEMParameterSpec.class).getName(), level.spec().getName());
 
     var fromEncoded = AlgorithmParameters.getInstance("Kyber", "BCPQC.KEM");
     fromEncoded.init(level.encode());
     assertEquals(
-        fromEncoded.getParameterSpec(KyberParameterSpec.class).getName(), level.spec().getName());
+        fromEncoded.getParameterSpec(MLKEMParameterSpec.class).getName(), level.spec().getName());
     assertEquals(fromEncoded.getEncoded(), level.encode());
   }
 
@@ -227,7 +251,7 @@ public class KyberKEMSpiContractTest {
     assertThrows(
         InvalidParameterSpecException.class, () -> params.getParameterSpec(IvParameterSpec.class));
     var asGeneralSpec = params.getParameterSpec(AlgorithmParameterSpec.class);
-    assertSame(asGeneralSpec, KyberParameterSpec.kyber512);
+    assertSame(asGeneralSpec, MLKEMParameterSpec.ml_kem_512);
     assertTrue(params.toString().contains("Kyber512"));
   }
 
@@ -238,18 +262,6 @@ public class KyberKEMSpiContractTest {
     var decapsulated =
         kem().newDecapsulator(kyber768.getPrivate()).decapsulate(encapsulated.encapsulation());
     assertEquals(decapsulated.getEncoded(), encapsulated.key().getEncoded());
-  }
-
-  @Test(dataProvider = "levels")
-  public void eachLevelCarriesItsBouncyCastleParameters(
-      KyberParams level, KeyPair keys, int ciphertextBytes) {
-    var expected =
-        switch (level) {
-          case Kyber512 -> KyberParameters.kyber512;
-          case Kyber768 -> KyberParameters.kyber768;
-          case Kyber1024 -> KyberParameters.kyber1024;
-        };
-    assertSame(level.parameters(), expected);
   }
 
   // Guards the JDK's own wrappers check first, reached by calling the SPIs directly.

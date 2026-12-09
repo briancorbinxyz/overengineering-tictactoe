@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.security.AlgorithmParametersSpi;
 import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.InvalidParameterSpecException;
-import org.bouncycastle.pqc.jcajce.spec.KyberParameterSpec;
+import org.bouncycastle.jcajce.spec.MLKEMParameterSpec;
 
 /**
  * An implementation of the {@link AlgorithmParametersSpi} interface for Kyber parameters. This
@@ -26,7 +26,7 @@ public class KyberParametersSpi extends AlgorithmParametersSpi {
   protected void engineInit(AlgorithmParameterSpec paramSpec) throws InvalidParameterSpecException {
     this.params =
         switch (paramSpec) {
-          case KyberParameterSpec p -> {
+          case MLKEMParameterSpec p -> {
             try {
               yield KyberParams.byKyberParameterSpec(p);
             } catch (IllegalArgumentException e) {
@@ -58,7 +58,7 @@ public class KyberParametersSpi extends AlgorithmParametersSpi {
   @Override
   protected <T extends AlgorithmParameterSpec> T engineGetParameterSpec(Class<T> paramSpec)
       throws InvalidParameterSpecException {
-    if (!paramSpec.isAssignableFrom(KyberParameterSpec.class)) {
+    if (!paramSpec.isAssignableFrom(MLKEMParameterSpec.class)) {
       throw new InvalidParameterSpecException(paramSpec + " is not a supported parameter spec.");
     }
     return initialized().parameterSpec(paramSpec);
