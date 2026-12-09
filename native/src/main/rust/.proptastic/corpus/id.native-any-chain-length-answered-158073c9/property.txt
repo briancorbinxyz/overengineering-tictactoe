@@ -1,0 +1,3 @@
+key=id.native-any-chain-length-answered
+domain=20da55b87c083a51
+shape=proptastic::domains::combinators::Tuple<(proptastic::domains::integers::Integers<u32>, proptastic::domains::integers::Integers<u32>, proptastic::domains::collections::Lists<proptastic::domains::integers::Integers<u32>>, proptastic::domains::integers::Integers<u32>)>

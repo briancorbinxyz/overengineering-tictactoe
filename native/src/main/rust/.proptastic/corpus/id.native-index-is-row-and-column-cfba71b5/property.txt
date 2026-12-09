@@ -1,0 +1,3 @@
+key=id.native-index-is-row-and-column
+domain=417628b8762cfc87
+shape=proptastic::domains::combinators::Tuple<(proptastic::domains::integers::Integers<u32>, proptastic::domains::collections::Lists<proptastic::domains::integers::Integers<u32>>, proptastic::domains::integers::Integers<u32>)>
