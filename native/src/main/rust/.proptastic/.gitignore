@@ -1,0 +1,4 @@
+# Written by proptastic when it made this folder. It's yours: edit or delete it.
+# fuzz/ holds the inputs a search kept to start the next one from: a cache.
+# The corpus and proposals.yaml are meant to be seen by git.
+fuzz/

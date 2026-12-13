@@ -85,6 +85,21 @@ tasks.register<Exec>("cargoBuild") {
     dependsOn("buildRust")
 }
 
+// The crate's own tests, its proptastic properties among them, run by `check` (so by `build`)
+tasks.register<Exec>("testRust") {
+    onlyIf { hasCargo }
+    environment("CARGO_TARGET_DIR", cargoBuildDir.absolutePath)
+    workingDir = file("src/main/rust")
+    commandLine = listOf("cargo", "test")
+}
+// alias for testRust
+tasks.register<Exec>("cargoTest") {
+    dependsOn("testRust")
+}
+tasks.named("check") {
+    if (hasCargo) dependsOn("testRust")
+}
+
 tasks.named("compileJava") {
     if (hasCargo) dependsOn("buildRust")
 }

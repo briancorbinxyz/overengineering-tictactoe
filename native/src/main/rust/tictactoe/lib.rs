@@ -304,6 +304,11 @@ mod tictactoe {
         fn has_chain_in_diagonals(&self, player: u32) -> bool {
             let d = self.dimension;
             let cl = self.chain_length;
+            // A chain longer than the board, or of no cells, has no diagonal to start on (and
+            // `d - cl` and `cl - 1` below would overflow): rows and columns answer for it
+            if cl == 0 || cl > d {
+                return false;
+            }
             // All downward-right diagonals (\)
             for start_row in 0..=(d - cl) {
                 for start_col in 0..=(d - cl) {
@@ -327,6 +332,163 @@ mod tictactoe {
                 }
             }
             false
+        }
+    }
+
+    /// Properties of the board, run by proptastic (https://docs.proptastic.io) as plain tests.
+    ///
+    /// A board is drawn as its dimension and a list of cell values, laid out row by row; cells
+    /// past the end of the list stay empty, so a shrunk failure is a small, mostly empty board.
+    #[cfg(test)]
+    mod properties {
+        use super::*;
+        use proptastic::{assume, for_all, lists};
+
+        /// The board with these cells, laid out row by row from the top left.
+        fn board(dimension: u32, chain_length: u32, cells: &[u32]) -> GameBoard {
+            let mut board = GameBoard::new_with_chain_length(dimension, chain_length);
+            for (index, &value) in cells
+                .iter()
+                .take((dimension * dimension) as usize)
+                .enumerate()
+            {
+                board.set_with_index(index as u32, value);
+            }
+            board
+        }
+
+        /// A chain by brute force: from every cell, in each of the four directions, the next
+        /// `chain_length` cells are all the player's.
+        fn has_chain_by_brute_force(board: &GameBoard, player: u32) -> bool {
+            let d = board.dimension as i64;
+            let cl = board.chain_length as i64;
+            let at = |r: i64, c: i64| (0..d).contains(&r) && (0..d).contains(&c);
+            (0..d).any(|r| {
+                (0..d).any(|c| {
+                    [(0, 1), (1, 0), (1, 1), (1, -1)].iter().any(|&(dr, dc)| {
+                        (0..cl).all(|k| {
+                            let (rr, cc) = (r + k * dr, c + k * dc);
+                            at(rr, cc) && board.get(rr as u32, cc as u32) == player
+                        })
+                    })
+                })
+            })
+        }
+
+        #[test]
+        fn an_index_is_its_row_and_column() {
+            for_all((1u32..=7, lists(0u32..=2), 0u32..49))
+                .id("native-index-is-row-and-column")
+                .check(|(dimension, cells, index)| {
+                    assume(index < dimension * dimension);
+                    let board = board(dimension, dimension, &cells);
+                    assert_eq!(
+                        board.get_with_index(index),
+                        board.get(index / dimension, index % dimension)
+                    );
+                    assert_eq!(
+                        board.is_empty_at_index(index),
+                        board.get_with_index(index) == 0
+                    );
+                });
+        }
+
+        #[test]
+        fn a_move_changes_only_its_own_cell_of_a_new_board() {
+            for_all((1u32..=7, lists(0u32..=2), 0u32..49, 1u32..=2))
+                .id("native-move-changes-one-cell")
+                .check(|(dimension, cells, index, value)| {
+                    assume(index < dimension * dimension);
+                    let before = board(dimension, dimension, &cells);
+                    let after = before.with_value_at_index(index, value);
+                    for i in 0..dimension * dimension {
+                        let expected = if i == index {
+                            value
+                        } else {
+                            before.get_with_index(i)
+                        };
+                        assert_eq!(after.get_with_index(i), expected, "cell {i}");
+                    }
+                    assert_eq!(
+                        before.get_with_index(index),
+                        board(dimension, dimension, &cells).get_with_index(index),
+                        "the board moved from is unchanged"
+                    );
+                });
+        }
+
+        #[test]
+        fn a_board_is_full_when_no_cell_is_empty() {
+            for_all((0u32..=7, lists(0u32..=2)))
+                .id("native-full-when-none-empty")
+                .check(|(dimension, cells)| {
+                    let board = board(dimension, dimension, &cells);
+                    let empty = (0..dimension * dimension).any(|i| board.is_empty_at_index(i));
+                    assert_eq!(board.is_full(), !empty);
+                });
+        }
+
+        /// Every valid board: a chain length from 1 to the dimension, as the Java side allows.
+        #[test]
+        fn a_chain_is_found_where_brute_force_finds_one() {
+            for_all((1u32..=6, 1u32..=6, lists(0u32..=2), 1u32..=2))
+                .id("native-chain-matches-brute-force")
+                .check(|(dimension, chain_length, cells, player)| {
+                    assume(chain_length <= dimension);
+                    let board = board(dimension, chain_length, &cells);
+                    assert_eq!(
+                        board.has_chain(player),
+                        has_chain_by_brute_force(&board, player)
+                    );
+                });
+        }
+
+        /// Random boards are sparse, so a chain in one direction alone is rare in them: here one
+        /// is laid on purpose, from any cell it fits from, in each of the four directions. The
+        /// draws are folded into what fits (a chain no longer than the board, a start that leaves
+        /// room for it), so none is thrown away.
+        #[test]
+        fn a_chain_laid_in_any_direction_is_found() {
+            const DIRECTIONS: [(i64, i64); 4] = [(0, 1), (1, 0), (1, 1), (1, -1)];
+            for_all((1u32..=6, 0u32..6, 0u32..6, 0u32..6, 0usize..4, 1u32..=2))
+                .id("native-laid-chain-is-found")
+                .check(|(dimension, length, row, col, direction, player)| {
+                    let (dr, dc) = DIRECTIONS[direction];
+                    let chain_length = 1 + length % dimension;
+                    let room = dimension - chain_length + 1;
+                    // Where a chain may start along an axis it moves on: forward, from the first
+                    // `room` places; backward, from the last `room`; still, from anywhere
+                    let start = |drawn: u32, step: i64| match step {
+                        1 => drawn % room,
+                        -1 => chain_length - 1 + drawn % room,
+                        _ => drawn % dimension,
+                    };
+                    let (row, col) = (start(row, dr) as i64, start(col, dc) as i64);
+                    let mut board = GameBoard::new_with_chain_length(dimension, chain_length);
+                    for k in 0..chain_length as i64 {
+                        board.set((row + k * dr) as u32, (col + k * dc) as u32, player);
+                    }
+                    assert!(board.has_chain(player), "the chain laid is found");
+                    assert!(!board.has_chain(3 - player), "the other player has none");
+                });
+        }
+
+        /// The crate is published for any FFI caller, not only the Java one that checks its
+        /// arguments: a chain length the board can't hold, or none, is answered, not a panic.
+        #[test]
+        fn any_chain_length_is_answered() {
+            for_all((0u32..=6, 0u32..=9, lists(0u32..=2), 1u32..=2))
+                .id("native-any-chain-length-answered")
+                // Overflowed in the diagonal scan before it had a guard
+                .example((0, 0, vec![], 1))
+                .check(|(dimension, chain_length, cells, player)| {
+                    let board = board(dimension, chain_length, &cells);
+                    if chain_length > dimension {
+                        assert!(!board.has_chain(player), "no room for the chain");
+                    } else {
+                        board.has_chain(player);
+                    }
+                });
         }
     }
 

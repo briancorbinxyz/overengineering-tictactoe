@@ -64,7 +64,7 @@ dependencies {
     }
     // Property tests (https://docs.proptastic.io), run by TestNG like any other @Test.
     // Test-only, so the published POMs never name it.
-    testImplementation("io.proptastic:proptastic:1.1.0")
+    testImplementation("io.proptastic:proptastic:1.2.0")
 }
 
 testing {
